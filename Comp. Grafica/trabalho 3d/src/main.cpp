@@ -286,6 +286,7 @@ static void desenhaUI2D()
     glLoadIdentity();
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_LIGHTING);
+    gameUI.SetViewport(Width,Height);
     gameUI.Desenha();
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
@@ -313,7 +314,6 @@ void renderScene(void)
     desenhaTiros();
     desenhaBarris();
 
-    // debugTiro();
     // 4) HUD por cima (troca de projeção e volta)
     desenhaUI2D();
 

@@ -25,6 +25,7 @@ private:
 
     void garanteMalha();
     void garanteTextura();
+    void DesenhaVida();
 
     bool     temInimigo;
     Inimigo* inimigo = nullptr;

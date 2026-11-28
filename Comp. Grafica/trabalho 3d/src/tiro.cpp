@@ -17,8 +17,7 @@ void Tiro::CarregarTexturas()
         textura = loadBMP("src/assets/bala.bmp");
         if (textura == 0)
             fprintf(stderr, "FALHA ao carregar textura do Tiro\n");
-        else
-            printf("Textura tiro OK texId=%u\n", textura);
+
     }
 
 }
