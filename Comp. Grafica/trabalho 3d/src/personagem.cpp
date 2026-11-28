@@ -485,26 +485,9 @@ Tiro *Personagem::Atirar(GLfloat VelocidadeTiro)
         dz /= len;
     }
 
-    m_debugTiroSX = sX;
-    m_debugTiroSY = sY;
-    m_debugTiroSZ = sZ;
-    m_debugTiroDX = dx;
-    m_debugTiroDY = dy;
-    m_debugTiroDZ = dz;
-    m_debugTiroPX = sX + dx;
-    m_debugTiroPY = sY + dy;
-    m_debugTiroPZ = sZ + dz;
-    m_debugTiroValido = true;
-
     return new Tiro(sX, sY, sZ, dx, dy, dz, VelocidadeTiro);
 }
 
-bool Personagem::Atingido(Colidivel *obj)
-{
-    if (!obj)
-        return false;
-    return ColideCom(*obj);
-}
 
 GLfloat Personagem::CalculaBalancoPasso(GLfloat amplitude) const
 {
@@ -553,99 +536,9 @@ void Personagem::Desenha()
     DesenhaPersonagem(gX, gY);
     DesenhaArma();
     DesenhaDebug();
-    desenhaDebugTiro();
     AtualizaLanterna();
 }
 
-void Personagem::desenhaDebugTiro()
-{
-    if (!debugMode)
-        return;
-
-    float SX, SY, SZ, DX, DY, DZ, PX, PY, PZ;
-    getdebugTiro(SX, SY, SZ, DX, DY, DZ, PX, PY, PZ);
-
-    norm3(DX, DY, DZ);
-
-    // base ortonormal perpendicular a D
-    float UX, UY, UZ, VX, VY, VZ;
-    basePerp(DX, DY, DZ, UX, UY, UZ, VX, VY, VZ);
-
-    const float halfGraus = 30.0f; // 60° totais
-    const float halfRad = halfGraus * (float)M_PI / 180.0f;
-    const float tanHalf = tanf(halfRad);
-
-    glDisable(GL_LIGHTING);
-    glDisable(GL_DEPTH_TEST);
-    glLineWidth(2.0f);
-
-    // ---- eixo do cone (linha amarela) ----
-    glColor3f(1, 1, 0);
-    glBegin(GL_LINES);
-    glVertex3f(SX, SY, SZ);
-    glVertex3f(SX + DX * 200, SY + DY * 200, SZ + DZ * 200);
-    glEnd();
-
-    // ---- três "fatias" de cone em comprimentos crescentes ----
-    // desenha círculo base + geratrizes em cada fatia
-    const int SEG = 32;
-    const int FATIAS = 3;
-    for (int f = 1; f <= FATIAS; ++f)
-    {
-        float L = 60.0f * f;      // distância ao longo do eixo D
-        float raio = L * tanHalf; // raio do círculo nessa fatia
-
-        // centro da fatia
-        float CX = SX + DX * L;
-        float CY = SY + DY * L;
-        float CZ = SZ + DZ * L;
-
-        // ---- círculo ----
-        glColor3f(1.0f, 0.6f, 0.0f); // laranja
-        glBegin(GL_LINE_LOOP);
-        for (int i = 0; i < SEG; ++i)
-        {
-            float a = (float)i / SEG * 2.0f * (float)M_PI;
-            float ca = cosf(a), sa = sinf(a);
-            float x = CX + raio * (ca * UX + sa * VX);
-            float y = CY + raio * (ca * UY + sa * VY);
-            float z = CZ + raio * (ca * UZ + sa * VZ);
-            glVertex3f(x, y, z);
-        }
-        glEnd();
-
-        // ---- geratrizes (a cada 90° => 4 linhas saindo do ápice) ----
-        glColor3f(0.6f, 0.6f, 0.0f); // amarelo escuro
-        glBegin(GL_LINES);
-        for (int k = 0; k < 4; ++k)
-        {
-            float a = k * (float)M_PI / 2.0f;
-            float ca = cosf(a), sa = sinf(a);
-            float x = CX + raio * (ca * UX + sa * VX);
-            float y = CY + raio * (ca * UY + sa * VY);
-            float z = CZ + raio * (ca * UZ + sa * VZ);
-            glVertex3f(SX, SY, SZ);
-            glVertex3f(x, y, z);
-        }
-        glEnd();
-    }
-
-    // ---- ponto de origem (vermelho) ----
-    glPointSize(10);
-    glColor3f(1, 0, 0);
-    glBegin(GL_POINTS);
-    glVertex3f(SX, SY, SZ);
-    glEnd();
-
-    // ---- ponta calculada / direção real (azul) ----
-    glColor3f(0.2f, 0.5f, 1.0f);
-    glBegin(GL_POINTS);
-    glVertex3f(PX, PY, PZ);
-    glEnd();
-
-    glEnable(GL_DEPTH_TEST);
-    glEnable(GL_LIGHTING);
-}
 // personagem.cpp
 bool Personagem::GetPoseCano(float &px, float &py, float &pz,
                              float &dx, float &dy, float &dz) const

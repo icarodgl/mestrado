@@ -3,7 +3,6 @@
 #include <GL/gl.h>
 #include <GL/glu.h>
 #include "tiro.h"
-#include "colidivel.h"
 #include "configuracao.h"
 #include "animation.h"
 #include "colidivel_cilindro.h"
@@ -25,7 +24,6 @@ class Personagem : public ColidivelCilindro
     GLfloat ultimoY = 0.0f;
     GLfloat fasePasso = 0.0f;
     GLfloat theta = 0;
-    GLfloat pernas = 40;
     GLfloat velocidade = 5.0;
     GLfloat raioCabeca = 30.0;
     // arena
@@ -57,14 +55,9 @@ class Personagem : public ColidivelCilindro
 
     bool lanternaAcesa = false;
 
-    // debug
-    float m_debugTiroSX = 0, m_debugTiroSY = 0, m_debugTiroSZ = 0;
-    float m_debugTiroDX = 0, m_debugTiroDY = 0, m_debugTiroDZ = 0;
-    float m_debugTiroPX = 0, m_debugTiroPY = 0, m_debugTiroPZ = 0;
-    bool m_debugTiroValido = false;
+
 
 private:
-    void desenhaDebugTiro();
     void DesenhaPersonagem(GLfloat x, GLfloat y);
     GLfloat CalculaBalancoPasso(GLfloat amplitude) const;
     void AtualizaAnimacao(GLfloat dt);
@@ -90,14 +83,18 @@ private:
         GLdouble upx, GLdouble upy, GLdouble upz);
 
 public:
-    Personagem() : ColidivelCilindro(0, -180, 0, 10, 80) {};
+    Personagem() : ColidivelCilindro(0, -180, 0, 20, 80)
+    {
+        SetOffsetLocal(0.0f, 0.0f, 0.0f);
+        SetEixoLocal(0, 0, 1);
+        SetBaseLocal(0, 0, 0);
+    };
     void GaranteAnimacao();                   // carrega lazily (primeira vez)
     void AtualizaAnimacaoAnim(float dt);      // avança e troca estado
     void SetDirecaoMovimento(int dx, int dy); // dx/dy em {-1, 0, 1}
     void Configurar(Configuracao conf)
     {
         raioCabeca = conf.jogador.raioCabeca;
-        pernas = raioCabeca * 1.4;
         velocidade = conf.jogador.velocidade;
         vida = conf.jogador.vida;
         alturaArena = conf.arena.altura;
@@ -106,7 +103,6 @@ public:
     }
 
     void Desenha();
-    bool Atingido(Colidivel *obj);
     void GirarArma(int x, int y);
     void Mover(GLfloat dir);
     void MoverLado(GLfloat dir);
@@ -128,14 +124,6 @@ public:
         dy = cosf(rad);
     }
     Tiro *Atirar(GLfloat velocidade);
-    virtual void GetColider(GLfloat &x, GLfloat &y, GLfloat &w, GLfloat &h) const override
-    {
-        x = gX - raioCabeca;
-        y = gY - raioCabeca;
-        w = gX + raioCabeca;
-        h = gY + raioCabeca;
-    };
-
     float getPitchArma() const { return thetaArmaPitch; }
     float getYawArma() const { return thetaArma; }
     void ResetarMiraArma()
@@ -158,26 +146,11 @@ public:
         if (thetaArma < pitchMin)
             thetaArma = pitchMin;
     }
-    bool debugTiroValido() { return m_debugTiroValido; }
-    void getdebugTiro(float &sx, float &sy, float &sz,
-                      float &dx, float &dy, float &dz,
-                      float &px, float &py, float &pz) const
-    {
-        sx = m_debugTiroSX;
-        sy = m_debugTiroSY;
-        sz = m_debugTiroSZ;
-        dx = m_debugTiroDX;
-        dy = m_debugTiroDY;
-        dz = m_debugTiroDZ;
-        px = m_debugTiroPX;
-        py = m_debugTiroPY;
-        pz = m_debugTiroPZ;
-    }
     void AlternarLanterna() { lanternaAcesa = !lanternaAcesa; }
     bool LanternaAcesa() const { return lanternaAcesa; }
     void AtualizaLanterna();
     bool GetPoseCano(float &px, float &py, float &pz,
-                 float &dx, float &dy, float &dz) const;
+                     float &dx, float &dy, float &dz) const;
 };
 
 #endif

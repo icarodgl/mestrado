@@ -43,40 +43,24 @@ void Tiro::Move(GLfloat delta)
     cy += dirY * gVel * delta;
     cz += dirZ * gVel * delta;
 
-
     SetPosColisor(cx, cy, cz);
 }
 
-void Tiro::Desenha()
-{
+void Tiro::Desenha() {
     if (malhaBala.vertsPos.empty()) return;
-
-    // Reconstrói yaw/pitch a partir da direção (para orientar a malha)
-    float yawRad   = atan2f(-dirX, dirY);
-    float pitchRad = asinf(fmaxf(-1.0f, fminf(1.0f, dirZ)));
-
-    float yawDeg   = yawRad   * 180.0f / M_PI;
-    float pitchDeg = pitchRad * 180.0f / M_PI;
-
+    float M[16];
+    GetMatrizMundo(M);
     glPushMatrix();
-    glTranslatef(cx, cy, cz + altura * 0.5f);
-
-    glRotatef(yawDeg,   0.0f, 0.0f, 1.0f);
-    glRotatef(pitchDeg, 1.0f, 0.0f, 0.0f);
-    glRotatef(90.0f,    0.0f, 1.0f, 0.0f);
-
-    glScalef(escalaMalha, escalaMalha, escalaMalha);
-    glTranslatef(0.0f, -minYMalha, 0.0f);
-
+    glMultMatrixf(M);
     malhaBala.draw(0);
     glPopMatrix();
-
     DesenhaDebug();
 }
 
 
-bool Tiro::Valido()
+bool Tiro::IsValido()
 {
+    if (!valido) return false;
     if (cx > larguraMax || cx < -larguraMax) return false;
     if (cy > alturaMax  || cy < -alturaMax)  return false;
     if (cz > 500.0f || cz + altura < 0.0f)   return false;

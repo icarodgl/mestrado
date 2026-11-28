@@ -36,6 +36,7 @@ void Barril::garanteMalha() {
 }
 
 void Barril::Configurar(Configuracao conf, const std::vector<mesh>* frames) {
+    vida = conf.barril.vida;
     if (conf.barril.velocidade) velocidade = conf.barril.velocidade;
     maxDistBarril = conf.arena.altura;
 
@@ -50,7 +51,8 @@ void Barril::Move(GLfloat dt) {
     cy -= velocidade * dt;
     anguloRotacao += 150.0f * dt;
     if (anguloRotacao > 360.0f) anguloRotacao -= 360.0f;
-    SetRotateColisorY(-90);
+    SetRotateColisorX(0);
+    SetRotateColisorY(90);
     SetRotateColisorZ(-anguloRotacao);
 }
 
@@ -61,7 +63,7 @@ void Barril::Desenha() {
         glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
         glRotatef(-anguloRotacao, 0.0f, 1.0f, 0.0f);
         glScalef(escalaMalha, escalaMalha, escalaMalha);
-        glTranslatef(0.0f, -minYMalha, 0.0f);
+        // glTranslatef(0.0f, 0, 0.0f);
         malhaBarril.draw(texturaBarril);
         glPopMatrix();
         if (temInimigo && inimigo)

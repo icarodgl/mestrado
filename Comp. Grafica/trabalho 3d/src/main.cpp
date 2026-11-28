@@ -152,7 +152,7 @@ static void controlaTiros(GLfloat dt)
             tirosInimigo[i]->Move(dt);
 
             tirosInimigo[i]->setDebug(debugColisor);
-            if (!tirosInimigo[i]->Valido())
+            if (!tirosInimigo[i]->IsValido())
             {
                 delete tirosInimigo[i];
                 tirosInimigo[i] = nullptr;
@@ -160,6 +160,7 @@ static void controlaTiros(GLfloat dt)
             else if (tirosInimigo[i]->ColideCilindro3D(*tirosInimigo[i], personagem))
             {
                 gameUI.Atingido();
+                tirosInimigo[i]->Atingido();
                 delete tirosInimigo[i];
                 tirosInimigo[i] = nullptr;
             }
@@ -174,15 +175,17 @@ static void controlaTiros(GLfloat dt)
                 if (barris[b] && tiros[i]->ColideCilindro3D(*tiros[i], *barris[b]))
                 {
                     barris[b]->Atingido();
+                    tiros[i]->Atingido();
                     gameUI.Ponto();
                     if (!barris[b]->Valido())
                         gameUI.BarrilDestruido();
-                    delete tiros[i];
-                    tiros[i] = nullptr;
-                    break;
+
+                    // delete tiros[i];
+                    // tiros[i] = nullptr;
+                    // break;
                 }
             }
-            if (tiros[i] && !tiros[i]->Valido())
+            if (tiros[i] && !tiros[i]->IsValido())
             {
                 delete tiros[i];
                 tiros[i] = nullptr;
