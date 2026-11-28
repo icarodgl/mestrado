@@ -10,6 +10,8 @@ class Tiro : public ColidivelCilindro
 {
     GLfloat alturaMax  = 500;
     GLfloat larguraMax = 500;
+    GLuint textura    = 0;
+
     GLfloat gVel;
     bool valido = true;
 
@@ -57,8 +59,9 @@ public:
         SetEixoLocal(0.0f, 1.0f, 0.0f);
         SetBaseLocal(0, minYMalha, 0);
         garanteMalha();
+        CarregarTexturas();
     }
-
+    void CarregarTexturas();
     void Desenha();
     void Move(GLfloat deltaTime);
     bool IsValido();

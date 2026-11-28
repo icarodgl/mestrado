@@ -14,6 +14,7 @@ private:
 
     GLuint texturaArvore  = 0;
     GLuint texturaChao    = 0;
+    GLuint texturaCone    = 0;
 
     GLuint texturasSkybox[6] = {0,0,0,0,0,0};
     GLuint texturaSkyboxEsfera = 0;

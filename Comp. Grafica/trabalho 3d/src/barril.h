@@ -34,7 +34,7 @@ public:
 
     // _temInimigo: shadowing corrigido
     Barril(GLfloat _x, GLfloat _y, bool _temInimigo)
-        : ColidivelCilindro(_x, _y, 0, 50.0f, 120.0f)
+        : ColidivelCilindro(_x, _y, 0, 50.0f, 140.0f)
     {
         cx = _x; cy = _y; cz = 45.0;
         temInimigo = _temInimigo;

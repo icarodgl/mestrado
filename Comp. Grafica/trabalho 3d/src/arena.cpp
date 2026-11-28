@@ -44,6 +44,14 @@ void Arena::CarregarTexturas()
         else
             printf("Arena: arvore OK texId=%u\n", texturaArvore);
     }
+    if (!texturaCone)
+    {
+        texturaCone = loadBMP("src/assets/cone.bmp");
+        if (texturaCone == 0)
+            fprintf(stderr, "Arena: FALHA ao carregar textura do Cone\n");
+        else
+            printf("Arena: Cone OK texId=%u\n", texturaCone);
+    }
     if (!texturaChao)
     {
         texturaChao = loadBMP("src/assets/piso2.bmp");
@@ -248,6 +256,7 @@ void Arena::GaranteMalhas()
     if (!malhaArvore.loadMesh("src/assets/arvore2.obj"))
         fprintf(stderr, "Arena: falha ao carregar arvore.obj\n");
 
+    malhaCone.inverterTextura();
     malhaArvore.inverterTextura();
     malhasCarregadas = true;
 }
@@ -270,7 +279,7 @@ void Arena::DesenhaCone(float x, float y)
 
 
     
-    malhaCone.draw(0);
+    malhaCone.draw(texturaCone);
 
     glPopMatrix();
 }

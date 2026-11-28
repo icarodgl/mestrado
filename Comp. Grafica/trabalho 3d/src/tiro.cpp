@@ -1,6 +1,8 @@
 #include "tiro.h"
 #include <math.h>
 #include <stdio.h>
+#include "texture.h"
+
 
 // Inicialização das variáveis estáticas
 mesh Tiro::malhaBala;
@@ -8,6 +10,18 @@ bool Tiro::malhaCarregada = false;
 float Tiro::escalaMalha = 1.0f;
 float Tiro::minYMalha = 0.0f;
 
+void Tiro::CarregarTexturas()
+{
+    if (!textura)
+    {
+        textura = loadBMP("src/assets/bala.bmp");
+        if (textura == 0)
+            fprintf(stderr, "FALHA ao carregar textura do Tiro\n");
+        else
+            printf("Textura tiro OK texId=%u\n", textura);
+    }
+
+}
 void Tiro::garanteMalha() {
     if (malhaCarregada) return;
 
@@ -32,6 +46,7 @@ void Tiro::garanteMalha() {
         float maior = fmaxf(altura, fmaxf(mx[0]-mn[0], mx[2]-mn[2]));
         escalaMalha = (maior > 1e-4f) ? (15.0f / maior) : 1.0f;
     }
+    malhaBala.inverterTextura();
     malhaCarregada = true;
 }
 
@@ -52,7 +67,7 @@ void Tiro::Desenha() {
     GetMatrizMundo(M);
     glPushMatrix();
     glMultMatrixf(M);
-    malhaBala.draw(0);
+    malhaBala.draw(textura);
     glPopMatrix();
     DesenhaDebug();
 }
