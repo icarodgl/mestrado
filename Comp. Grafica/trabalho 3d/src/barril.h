@@ -1,6 +1,6 @@
 #ifndef BARRIL_H
 #define BARRIL_H
-
+#include "assets.h"
 #include <GL/gl.h>
 #include "configuracao.h"
 #include "objloader.h"
@@ -16,15 +16,11 @@ private:
     int vida;
     float maxDistBarril = 2000;
 
-    static mesh malhaBarril;
-    static bool malhaCarregada;
-    static float escalaMalha;
-    static float minYMalha;
-    static GLuint texturaBarril;
-    static bool   texturaCarregada;
+    const mesh *malhaBarril  = nullptr;
+    float escalaMalha;
+    float minYMalha;
+    GLuint      texturaBarril = 0;
 
-    void garanteMalha();
-    void garanteTextura();
     void DesenhaVida();
 
     bool     temInimigo;
@@ -44,13 +40,19 @@ public:
         anguloRotacao = 0.0f;
         SetEscalaColisor(1.0f);
 
+
+
+        Assets &A       = Assets::Get();
+        malhaBarril     = &A.MalhaBarril();
+        texturaBarril   = A.TexBarril();
+        escalaMalha     = A.EscalaBarril();
+        // minYMalha       = A.MinYBarril();
+
         SetOffsetLocal(0.0f, 0.0f, -140.0f);
-        SetBaseLocal(0, minYMalha, 0);
-        garanteMalha();
-        garanteTextura();
+        SetBaseLocal(0, 0, 0);
     }
 
-    void Configurar(Configuracao conf, const std::vector<mesh>* frames);
+    void Configurar(Configuracao conf);
 
     void Move(GLfloat dt);
     void Desenha();

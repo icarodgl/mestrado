@@ -5,6 +5,7 @@
 #include "colidivel_cilindro.h"
 #include "configuracao.h"
 #include "objloader.h"
+#include "assets.h"
 
 class Tiro : public ColidivelCilindro
 {
@@ -18,13 +19,10 @@ class Tiro : public ColidivelCilindro
     // Direção normalizada no mundo
     GLfloat dirX, dirY, dirZ;
 
-    static mesh  malhaBala;
-    static bool  malhaCarregada;
-    static float escalaMalha;
-    static float minYMalha;
+    const mesh *malhaBala   = nullptr;
+    float       escalaMalha = 1.0f;
+    float       minYMalha   = 0.0f;
 
-    void garanteMalha();
-// tiro.h
 void GetMatrizMundo(float M[16]) const override {
     float yawRad   = atan2f(-dirX, dirY);
     float pitchRad = asinf(fmaxf(-1.0f, fminf(1.0f, dirZ)));
@@ -55,13 +53,17 @@ public:
         dirY = dy / len;
         dirZ = dz / len;
         gVel = velocidade;
+
         SetEscalaColisor(1.0f);
         SetEixoLocal(0.0f, 1.0f, 0.0f);
+
+        Assets &A   = Assets::Get();
+        malhaBala   = &A.MalhaBala();
+        textura     = A.TexBala();
+        escalaMalha = A.EscalaBala();
+        minYMalha   = A.MinYBala();
         SetBaseLocal(0, minYMalha, 0);
-        garanteMalha();
-        CarregarTexturas();
     }
-    void CarregarTexturas();
     void Desenha();
     void Move(GLfloat deltaTime);
     bool IsValido();

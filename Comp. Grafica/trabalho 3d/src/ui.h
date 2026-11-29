@@ -36,21 +36,21 @@ void DesenhaVida()
 {
     std::string txt = "Vidas: " + std::to_string(vida);
     glColor3f(1.0f, 1.0f, 1.0f);
-    DesenhaTexto(20.0f, alturaTela - 30.0f, txt, GLUT_BITMAP_HELVETICA_18);
+    DesenhaTexto(20.0f,  30.0f, txt, GLUT_BITMAP_HELVETICA_18);
 }
 
 void DesenhaPontos() const
 {
     std::string txt = "Pontos: " + std::to_string(pontos);
     glColor3f(1.0f, 1.0f, 1.0f);
-    DesenhaTexto(larguraTela - 160.0f, alturaTela - 30.0f, txt, GLUT_BITMAP_HELVETICA_18);
+    DesenhaTexto(larguraTela - 160.0f,  30.0f, txt, GLUT_BITMAP_HELVETICA_18);
 }
 
 void DesenhaBarrisParaGanhar() const
 {
     std::string txt = "Faltam: " + std::to_string(nParaGanhar) + " Inimigos";
     glColor3f(1.0f, 1.0f, 1.0f);
-    DesenhaTexto(larguraTela * 0.5f - 110.0f, alturaTela - 30.0f, txt, GLUT_BITMAP_HELVETICA_18);
+    DesenhaTexto(larguraTela * 0.5f - 110.0f, 30.0f, txt, GLUT_BITMAP_HELVETICA_18);
 }
 
 void DesenhaGameOver()

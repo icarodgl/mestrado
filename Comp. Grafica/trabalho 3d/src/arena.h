@@ -3,52 +3,35 @@
 
 #include <GL/gl.h>
 #include "configuracao.h"
-#include "objloader.h"
 
 class Arena
 {
 private:
-    float largura;
-    float profundidade;
-    float alturaParede;
+    float largura      = 500.0f;
+    float profundidade = 150.0f;
+    float alturaParede = 30.0f;
 
-    GLuint texturaArvore  = 0;
-    GLuint texturaChao    = 0;
-    GLuint texturaCone    = 0;
+    float escalaArvore = 80.0f;
+    int   numArvores   = 12;
+    float escalaCone   = 20.0f;
+    int   numCones     = 12;
 
-    GLuint texturasSkybox[6] = {0,0,0,0,0,0};
-    GLuint texturaSkyboxEsfera = 0;
-    bool   skyboxCarregado   = false;
+    // Aponta para Assets::m_texSkybox (não copia o array C)
+    const GLuint *texturasSkybox = nullptr;
 
-    bool malhasCarregadas = false;
-
-    mesh  malhaArvore;
-    float escalaArvore    = 80.0f;
+    // Offsets de apoio no chão (calculados 1x a partir do Assets)
     float minYMalhaArvore = 0.0f;
-    int   numArvores      = 12;
+    float minYMalhaCone   = 0.0f;
 
-    mesh  malhaCone;
-    float escalaCone    = 20.0f;
-    float minYMalhaCone = 0.0f;
-    int   numCones      = 12;
-
-    
-
-
-    void GaranteMalhas();
-    void DesenhaCone(float x, float y);
-    void DesenhaArvore(float x, float y, float angulo);
+    void DesenhaCone(float x, float y) const;
+    void DesenhaArvore(float x, float y, float angulo) const;
     void DesenhaLinhaDeConesArena() const;
     void DesenhaArvoresParedes() const;
     void DesenhaSkybox() const;
-    void DesenhaSkyboxEsfera() const; 
-    void CarregarSkybox();
-public:
-    Arena();
-    ~Arena();
 
+public:
+    Arena() = default;
     void Configurar(const Configuracao &conf);
-    void CarregarTexturas();
     void Desenha() const;
     void GetCentroArena(float &cx, float &cy) const { cx = 0.0f; cy = 0.0f; }
 };

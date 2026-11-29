@@ -37,7 +37,6 @@ static GLdouble previousTime = glutGet(GLUT_ELAPSED_TIME);
 bool debugColisor = false;
 bool pause = false;
 
-static std::vector<mesh> g_framesInimigo;
 Personagem personagem;
 MyGameUI gameUI;
 Arena arena;
@@ -228,7 +227,7 @@ static void controlaBarris(GLfloat dt)
         tempoCriarBarril = now + FloatAleatorio(1000.0, 5000.0);
         GLfloat y = config.arena.altura / 2.0f;
         Barril *b = new Barril(ladoBarril, y, 1); // IntAleatorio(0, 1));
-        b->Configurar(config, &g_framesInimigo);
+        b->Configurar(config);
         for (int i = 0; i < qtBarril; ++i)
         {
             if (barris[i] == nullptr)
@@ -647,22 +646,6 @@ void ConfigurarUsandoXML()
 
 
 }
-static void carregaInimigo(){
-        g_framesInimigo.clear();
-    for (int i = 1; i <= 10; ++i)
-    {
-        char path[512];
-        // snprintf(path, sizeof(path), "src/assets/andando_tras/passo%d.obj", i);
-        snprintf(path, sizeof(path), "src/assets/inimigo/inimigo%d.obj", i);
-        mesh m;
-        if (m.loadMesh(path))
-            g_framesInimigo.push_back(std::move(m));
-        else
-            fprintf(stderr, "Falha inimigo frame %d\n", i);
-    }
-    printf("Inimigo: %zu frames carregadas\n",
-           g_framesInimigo.size());
-}
 // ------------------------------------------------------------------
 int main(int argc, char *argv[])
 {
@@ -674,8 +657,7 @@ int main(int argc, char *argv[])
     glutInitWindowPosition(150, 50);
     glutCreateWindow("Jogo 3D");
 
-    arena.CarregarTexturas();
-    carregaInimigo();
+    Assets::Get().Init();
 
     glutDisplayFunc(renderScene);
     glutReshapeFunc(camera_reshape);

@@ -5,30 +5,21 @@
 #include "objloader.h"
 #include "animation.h"
 #include <vector>
+#include "assets.h"
 
 class Inimigo {
 private:
-    // ---- Por instância: controlador de animação (leve) ----
     Animation m_anim;
-
-    // ---- Estado por instância ----
     GLfloat cx = 0, cy = 0, cz = 0;
     float   armaAngulo = 0.0f;
-
-    // ---- Recursos COMPARTILHADOS (estáticos) ----
-    static GLuint s_texturaInimigo;
-    static GLuint s_texturaArma;
-    static bool   s_texturasCarregadas;
-    static float  s_escala;
-
-    static void carregaTexturas();
+    float  escala = 10;
 
 public:
     Inimigo();
     ~Inimigo() = default;   // não deleta estáticos
 
     // Liga ao vetor de frames compartilhado (chamado pelo Barril)
-    void Configurar(const std::vector<mesh>* frames);
+    void Configurar();
 
     void Atualiza(float dt);
     void SetPosicao(GLfloat x, GLfloat y, GLfloat z);
