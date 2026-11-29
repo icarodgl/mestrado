@@ -18,7 +18,7 @@ private:
 
     // Aponta para Assets::m_texSkybox (não copia o array C)
     const GLuint *texturasSkybox = nullptr;
-
+    const GLuint *texturasSkyboxNoite = nullptr;
     // Offsets de apoio no chão (calculados 1x a partir do Assets)
     float minYMalhaArvore = 0.0f;
     float minYMalhaCone   = 0.0f;

@@ -46,6 +46,7 @@ public:
 
     // Skybox (6 faces + panorama)
     const GLuint *SkyboxFaces() const { return m_texSkybox; }
+    const GLuint *SkyboxFacesNoite() const { return m_texSkyboxNoite; }
     GLuint SkyboxEsfera()       const { return m_texSkyboxEsfera; }
 
     // ---- Escalas/offsets pré-calculados ----
@@ -81,6 +82,7 @@ private:
     GLuint m_texInimigo     = 0;
     GLuint m_texArma        = 0;
     GLuint m_texSkybox[6]   = {0,0,0,0,0,0};
+    GLuint m_texSkyboxNoite[6] = {0,0,0,0,0,0};
     GLuint m_texSkyboxEsfera = 0;
 
     // ---- Escalas/offsets calculados no load ----

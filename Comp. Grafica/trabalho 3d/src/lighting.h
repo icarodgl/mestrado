@@ -27,7 +27,8 @@ struct Light {
 void lighting_init(void);                         // zera contadores, luz default
 void lighting_apply(void);                        // aplica todas as luzes no estado GL
 void lighting_enable_global_ambient(GLfloat r, GLfloat g, GLfloat b);
-
+void lighting_set_night_mode(bool on);
+bool lighting_is_night_mode(void);
 // Gerenciamento de luzes
 int  lighting_add(Light l);                       // retorna índice, -1 se cheio
 void lighting_remove(int idx);
@@ -39,5 +40,6 @@ int  lighting_count(void);
 void lighting_preset_jogo(void);                  // luz principal + fill
 void lighting_preset_estudio(void);               // 3-point (key/fill/rim)
 void lighting_preset_sol(void);                   // direcional dura
-
+void lighting_debug_draw(void);
+void lighting_debug(bool d);
 #endif

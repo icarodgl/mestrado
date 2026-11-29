@@ -1,11 +1,18 @@
 #include "lighting.h"
 #include <string.h>
 #include <GL/glut.h>
+#include <math.h>
+#include <stdio.h>
 
 static Light s_lights[LIGHTING_MAX_LIGHTS];
 static int   s_count = 0;
 static GLfloat s_globalAmbient[4] = { 0.15f, 0.15f, 0.15f, 1.0f };
+static bool s_nightMode = false;
+static bool debug = false;
 
+void lighting_debug(bool d){
+    debug = d;
+}
 static Light light_default()
 {
     Light l;
@@ -71,6 +78,32 @@ int lighting_count(void) { return s_count; }
 
 void lighting_apply(void)
 {
+    lighting_debug_draw();
+
+        if (s_nightMode) {
+        // Apaga tudo e acende UMA luz azulada fraca vinda de cima
+        for (int i = 0; i < LIGHTING_MAX_LIGHTS; ++i)
+            glDisable(GL_LIGHT0 + i);
+
+        GLenum id = GL_LIGHT0;
+        GLfloat pos[4] = { -0.3f, 0.2f, 1.0f, 0.0f };  // direcional, quase de cima
+        GLfloat amb[4] = { 0.02f, 0.03f, 0.06f, 1.0f }; // ambiente azulado bem fraco
+        GLfloat dif[4] = { 0.10f, 0.14f, 0.22f, 1.0f }; // difusa azulada fraca
+        GLfloat spc[4] = { 0.05f, 0.06f, 0.08f, 1.0f }; // quase nada de brilho
+
+        glLightfv(id, GL_POSITION, pos);
+        glLightfv(id, GL_AMBIENT,  amb);
+        glLightfv(id, GL_DIFFUSE,  dif);
+        glLightfv(id, GL_SPECULAR, spc);
+        glLightf (id, GL_CONSTANT_ATTENUATION,  1.0f);
+        glLightf (id, GL_LINEAR_ATTENUATION,    0.0f);
+        glLightf (id, GL_QUADRATIC_ATTENUATION, 0.0f);
+        glLightf (id, GL_SPOT_CUTOFF, 180.0f);
+        glEnable(id);
+        return;
+    }
+
+
     for (int i = 0; i < LIGHTING_MAX_LIGHTS; ++i) {
         GLenum id = GL_LIGHT0 + i;
         if (i < s_count && s_lights[i].enabled) {
@@ -120,6 +153,14 @@ void lighting_preset_jogo(void)
     fill.diffuse[0]=0.25f; fill.diffuse[1]=0.30f; fill.diffuse[2]=0.45f;
     fill.specular[0]=0.0f; fill.specular[1]=0.0f; fill.specular[2]=0.0f;
     lighting_add(fill);
+
+    // Back light — direcional vindo de trás, cópia da key com posição espelhada
+    Light back = light_default();
+    back.type = LIGHT_DIRECTIONAL;
+    back.position[0] = 0; back.position[1] = 800; back.position[2] = -300; back.position[3] = 0;
+    back.diffuse[0] = 0.6f; back.diffuse[1] = 0.6f; back.diffuse[2] = 0.7f;   // leve azulado
+    back.specular[0] = 0.4f; back.specular[1] = 0.4f; back.specular[2] = 0.4f;  // um pouco mais fraca que a key
+    lighting_add(back);
 }
 
 void lighting_preset_estudio(void)
@@ -160,4 +201,117 @@ void lighting_preset_sol(void)
     sun.diffuse[0]=1.0f; sun.diffuse[1]=0.98f; sun.diffuse[2]=0.9f;
     sun.ambient[0]=0.2f; sun.ambient[1]=0.2f; sun.ambient[2]=0.25f;
     lighting_add(sun);
+}
+void lighting_set_night_mode(bool on)
+{
+    s_nightMode = on;
+
+    // Ajusta luz ambiente global: noite = quase nada
+    if (on) {
+        s_globalAmbient[0] = 0.02f;
+        s_globalAmbient[1] = 0.02f;
+        s_globalAmbient[2] = 0.03f;
+        glClearColor(0.02f, 0.02f, 0.05f, 1.0f);   // fundo escuro
+    } else {
+        s_globalAmbient[0] = 0.15f;
+        s_globalAmbient[1] = 0.15f;
+        s_globalAmbient[2] = 0.15f;
+        glClearColor(0.298f, 0.675f, 0.635f, 1.0f); // fundo original
+    }
+    s_globalAmbient[3] = 1.0f;
+    glLightModelfv(GL_LIGHT_MODEL_AMBIENT, s_globalAmbient);
+}
+
+bool lighting_is_night_mode(void) { return s_nightMode; }
+
+// ------------------------------------------------------------------
+// Debug: marcadores das luzes
+// ------------------------------------------------------------------
+void lighting_debug_draw(void)
+{
+    GLboolean ilum = glIsEnabled(GL_LIGHTING);
+    if (ilum) glDisable(GL_LIGHTING);
+
+    glDisable(GL_DEPTH_TEST); 
+    glLineWidth(2.0f);
+
+    const float escalaD = 800.0f;
+    const float raioP   = 15.0f; 
+
+    for (int i = 0; i < s_count; ++i) {
+        const Light &L = s_lights[i];
+        if (!L.enabled) continue;
+
+        glColor3f(L.diffuse[0], L.diffuse[1], L.diffuse[2]);
+
+        if (L.type == LIGHT_DIRECTIONAL) {
+            // A "posição" da direcional é a direção de onde a luz vem.
+            // Desenha um traço terminando numa setinha na origem + marcador
+            // num ponto afastado na direção da luz.
+            float dx = L.position[0], dy = L.position[1], dz = L.position[2];
+            float len = sqrtf(dx*dx + dy*dy + dz*dz);
+            if (len < 1e-6f) continue;
+            dx /= len; dy /= len; dz /= len;
+
+            float px = dx * escalaD;
+            float py = dy * escalaD;
+            float pz = dz * escalaD;
+
+            // Traço do marcador até perto da origem
+            glBegin(GL_LINES);
+                glVertex3f(px, py, pz);
+                glVertex3f(px * 0.05f, py * 0.05f, pz * 0.05f);
+            glEnd();
+
+            // “Sol” no ponto de origem da direção (marcador)
+            glPushMatrix();
+                glTranslatef(px, py, pz);
+                glutWireSphere(raioP * 2.0f, 8, 8);
+            glPopMatrix();
+
+            // Pequeno vetor perpendicular para dar ideia de direção
+            glBegin(GL_LINES);
+                glVertex3f(px, py, pz);
+                glVertex3f(px + dy * 80.0f, py - dx * 80.0f, pz);
+            glEnd();
+        }
+        else if (L.type == LIGHT_POINT) {
+            // Marcador na posição da luz
+            glPushMatrix();
+                glTranslatef(L.position[0], L.position[1], L.position[2]);
+                glutWireSphere(raioP, 10, 10);
+            glPopMatrix();
+
+            // Traço até a origem (referência)
+            glBegin(GL_LINES);
+                glVertex3f(L.position[0], L.position[1], L.position[2]);
+                glVertex3f(0.0f, 0.0f, 0.0f);
+            glEnd();
+        }
+
+        // Label "L<i>" no ponto correspondente
+        char buf[16];
+        snprintf(buf, sizeof(buf), "L%d", i);
+        float lx = (L.type == LIGHT_DIRECTIONAL)
+                    ? L.position[0] / (sqrtf(L.position[0]*L.position[0]
+                                           + L.position[1]*L.position[1]
+                                           + L.position[2]*L.position[2]) + 1e-6f) * escalaD
+                    : L.position[0];
+        float ly = (L.type == LIGHT_DIRECTIONAL)
+                    ? L.position[1] / (sqrtf(L.position[0]*L.position[0]
+                                           + L.position[1]*L.position[1]
+                                           + L.position[2]*L.position[2]) + 1e-6f) * escalaD
+                    : L.position[1];
+        float lz = (L.type == LIGHT_DIRECTIONAL)
+                    ? L.position[2] / (sqrtf(L.position[0]*L.position[0]
+                                           + L.position[1]*L.position[1]
+                                           + L.position[2]*L.position[2]) + 1e-6f) * escalaD
+                    : L.position[2];
+        glRasterPos3f(lx, ly, lz);
+        for (char *c = buf; *c; ++c)
+            glutBitmapCharacter(GLUT_BITMAP_HELVETICA_12, *c);
+    }
+
+    glEnable(GL_DEPTH_TEST);
+    if (ilum) glEnable(GL_LIGHTING);
 }

@@ -4,25 +4,29 @@
 #include <GL/glut.h>
 #include <math.h>
 #include <stdio.h>
-
+#include "lighting.h"
 // ------------------------------------------------------------------
 // Configurar
 // ------------------------------------------------------------------
 void Arena::Configurar(const Configuracao &conf)
 {
-    if (conf.arena.largura > 0) largura      = (float)conf.arena.largura;
-    if (conf.arena.altura  > 0) profundidade = (float)conf.arena.altura;
+    if (conf.arena.largura > 0)
+        largura = (float)conf.arena.largura;
+    if (conf.arena.altura > 0)
+        profundidade = (float)conf.arena.altura;
 
     alturaParede = (conf.jogador.raioCabeca > 0)
-                 ? (float)conf.jogador.raioCabeca
-                 : 30.0f;
+                       ? (float)conf.jogador.raioCabeca
+                       : 30.0f;
 
+    
     Assets &A = Assets::Get();
     texturasSkybox = A.SkyboxFaces();
+    texturasSkyboxNoite = A.SkyboxFacesNoite();
 
     // Offsets de apoio no chão (calculados uma vez pelo Assets)
     minYMalhaArvore = A.MinYArvore();
-    minYMalhaCone   = A.MinYCone();
+    minYMalhaCone = A.MinYCone();
 }
 
 // ------------------------------------------------------------------
@@ -30,12 +34,16 @@ void Arena::Configurar(const Configuracao &conf)
 // ------------------------------------------------------------------
 void Arena::DesenhaSkybox() const
 {
-    if (!texturasSkybox) return;
+    const GLuint *skybox = lighting_is_night_mode() ? texturasSkyboxNoite
+                                                    : texturasSkybox;
+    if (!skybox)
+        return;
 
     float s = 2000.0f;
 
     GLboolean ilum = glIsEnabled(GL_LIGHTING);
-    if (ilum) glDisable(GL_LIGHTING);
+    if (ilum)
+        glDisable(GL_LIGHTING);
 
     glDepthMask(GL_FALSE);
     texture_enable();
@@ -56,10 +64,20 @@ void Arena::DesenhaSkybox() const
         float su = du, sv = dv;
         switch (rotFace[f])
         {
-        case 90:  su = -dv; sv =  du; break;
-        case 180: su = -du; sv = -dv; break;
-        case 270: su =  dv; sv = -du; break;
-        default: break;
+        case 90:
+            su = -dv;
+            sv = du;
+            break;
+        case 180:
+            su = -du;
+            sv = -dv;
+            break;
+        case 270:
+            su = dv;
+            sv = -du;
+            break;
+        default:
+            break;
         }
         glTexCoord2f(su + 0.5f, sv + 0.5f);
     };
@@ -70,23 +88,23 @@ void Arena::DesenhaSkybox() const
         float n[3];
         float v[4][3];
     } faces[6] = {
-        {0, {-1, 0, 0}, {{ s,-s,-s},{ s,-s, s},{ s, s, s},{ s, s,-s}}}, // +X
-        {1, { 1, 0, 0}, {{-s,-s, s},{-s,-s,-s},{-s, s,-s},{-s, s, s}}}, // -X
-        {2, { 0, 0,-1}, {{-s,-s, s},{ s,-s, s},{ s, s, s},{-s, s, s}}}, // +Y
-        {3, { 0, 0, 1}, {{ s,-s,-s},{-s,-s,-s},{-s, s,-s},{ s, s,-s}}}, // -Y
-        {4, { 0,-1, 0}, {{-s, s,-s},{ s, s,-s},{ s, s, s},{-s, s, s}}}, // +Z
-        {5, { 0, 1, 0}, {{-s,-s, s},{ s,-s, s},{ s,-s,-s},{-s,-s,-s}}}, // -Z
+        {0, {-1, 0, 0}, {{s, -s, -s}, {s, -s, s}, {s, s, s}, {s, s, -s}}},    // +X
+        {1, {1, 0, 0}, {{-s, -s, s}, {-s, -s, -s}, {-s, s, -s}, {-s, s, s}}}, // -X
+        {2, {0, 0, -1}, {{-s, -s, s}, {s, -s, s}, {s, s, s}, {-s, s, s}}},    // +Y
+        {3, {0, 0, 1}, {{s, -s, -s}, {-s, -s, -s}, {-s, s, -s}, {s, s, -s}}}, // -Y
+        {4, {0, -1, 0}, {{-s, s, -s}, {s, s, -s}, {s, s, s}, {-s, s, s}}},    // +Z
+        {5, {0, 1, 0}, {{-s, -s, s}, {s, -s, s}, {s, -s, -s}, {-s, -s, -s}}}, // -Z
     };
 
     const float uvBase[4][2] = {
-        {0.0f, 1.0f}, {1.0f, 1.0f}, {1.0f, 0.0f}, {0.0f, 0.0f}
-    };
+        {0.0f, 1.0f}, {1.0f, 1.0f}, {1.0f, 0.0f}, {0.0f, 0.0f}};
 
     for (int f = 0; f < 6; ++f)
     {
-        if (texturasSkybox[faces[f].tex] == 0) continue;
+        if (skybox[faces[f].tex] == 0)
+            continue;
 
-        glBindTexture(GL_TEXTURE_2D, texturasSkybox[faces[f].tex]);
+        glBindTexture(GL_TEXTURE_2D, skybox[faces[f].tex]);
         glBegin(GL_QUADS);
         glNormal3f(faces[f].n[0], faces[f].n[1], faces[f].n[2]);
         for (int k = 0; k < 4; ++k)
@@ -99,7 +117,8 @@ void Arena::DesenhaSkybox() const
 
     texture_disable();
     glDepthMask(GL_TRUE);
-    if (ilum) glEnable(GL_LIGHTING);
+    if (ilum)
+        glEnable(GL_LIGHTING);
 }
 
 // ------------------------------------------------------------------
@@ -109,20 +128,22 @@ void Arena::DesenhaCone(float x, float y) const
 {
     Assets &A = Assets::Get();
     const mesh &m = A.MalhaCone();
-    if (m.vertsPos.empty()) return;
+    if (m.vertsPos.empty())
+        return;
 
     glPushMatrix();
     glTranslatef(x, y, 0.0f);
-    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);           // Blender Y-up -> jogo Z-up
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f); // Blender Y-up -> jogo Z-up
     glScalef(escalaCone, escalaCone, escalaCone);
-    glTranslatef(0.0f, -minYMalhaCone, 0.0f);      // apoia no chão
+    glTranslatef(0.0f, -minYMalhaCone, 0.0f); // apoia no chão
     m.draw(A.TexCone());
     glPopMatrix();
 }
 
 void Arena::DesenhaLinhaDeConesArena() const
 {
-    if (numCones <= 0) return;
+    if (numCones <= 0)
+        return;
 
     float cx = -largura / 2;
     const float passo = largura / numCones;
@@ -140,14 +161,15 @@ void Arena::DesenhaArvore(float x, float y, float angulo) const
 {
     Assets &A = Assets::Get();
     const mesh &m = A.MalhaArvore();
-    if (m.vertsPos.empty()) return;
+    if (m.vertsPos.empty())
+        return;
 
     glPushMatrix();
     glTranslatef(x, y, 0.0f);
-    glRotatef(angulo, 0.0f, 0.0f, 1.0f);           // orienta ao longo da parede
-    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);            // Blender Y-up -> jogo Z-up
+    glRotatef(angulo, 0.0f, 0.0f, 1.0f); // orienta ao longo da parede
+    glRotatef(90.0f, 1.0f, 0.0f, 0.0f);  // Blender Y-up -> jogo Z-up
     glScalef(escalaArvore, escalaArvore, escalaArvore);
-    glTranslatef(0.0f, -minYMalhaArvore, 0.0f);    // apoia no chão
+    glTranslatef(0.0f, -minYMalhaArvore, 0.0f); // apoia no chão
     m.draw(A.TexArvore());
     glPopMatrix();
 }
@@ -155,7 +177,8 @@ void Arena::DesenhaArvore(float x, float y, float angulo) const
 void Arena::DesenhaArvoresParedes() const
 {
     Assets &A = Assets::Get();
-    if (A.MalhaArvore().vertsPos.empty()) return;
+    if (A.MalhaArvore().vertsPos.empty())
+        return;
 
     float w = largura / 2.0f;
     float d = profundidade / 2.0f;
@@ -168,7 +191,7 @@ void Arena::DesenhaArvoresParedes() const
         float t = (i + 0.5f) / (float)metade;
         float x = -w + t * largura;
         DesenhaArvore(x, -d, 90.0f);
-        DesenhaArvore(x,  d, 90.0f);
+        DesenhaArvore(x, d, 90.0f);
     }
 
     // Paredes Oeste/Leste (ao longo de Y)
@@ -177,7 +200,7 @@ void Arena::DesenhaArvoresParedes() const
         float t = (i + 0.5f) / (float)numArvores;
         float y = -d + t * profundidade;
         DesenhaArvore(-w, y, 0.0f);
-        DesenhaArvore( w, y, 0.0f);
+        DesenhaArvore(w, y, 0.0f);
     }
 }
 
@@ -207,10 +230,14 @@ void Arena::Desenha() const
         glBindTexture(GL_TEXTURE_2D, texChao);
         glBegin(GL_QUADS);
         glNormal3f(0, 0, 1);
-        glTexCoord2f(0.0f, 0.0f); glVertex3f(-w, -d, 0);
-        glTexCoord2f(5.0f, 0.0f); glVertex3f( w, -d, 0);
-        glTexCoord2f(5.0f, 5.0f); glVertex3f( w,  d, 0);
-        glTexCoord2f(0.0f, 5.0f); glVertex3f(-w,  d, 0);
+        glTexCoord2f(0.0f, 0.0f);
+        glVertex3f(-w, -d, 0);
+        glTexCoord2f(5.0f, 0.0f);
+        glVertex3f(w, -d, 0);
+        glTexCoord2f(5.0f, 5.0f);
+        glVertex3f(w, d, 0);
+        glTexCoord2f(0.0f, 5.0f);
+        glVertex3f(-w, d, 0);
         glEnd();
         texture_disable();
     }
@@ -219,9 +246,9 @@ void Arena::Desenha() const
         glBegin(GL_QUADS);
         glNormal3f(0, 0, 1);
         glVertex3f(-w, -d, 0);
-        glVertex3f( w, -d, 0);
-        glVertex3f( w,  d, 0);
-        glVertex3f(-w,  d, 0);
+        glVertex3f(w, -d, 0);
+        glVertex3f(w, d, 0);
+        glVertex3f(-w, d, 0);
         glEnd();
     }
 

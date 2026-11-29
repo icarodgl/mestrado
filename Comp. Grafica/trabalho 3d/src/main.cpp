@@ -15,6 +15,9 @@
 #include "lighting.h"
 #include "arena.h"
 #include "animation.h"
+#include "minimapa.h"
+
+
 Configuracao config;
 int keyStatus[256];
 
@@ -34,9 +37,10 @@ int lastMouseX = 0, lastMouseY = 0;
 
 static GLdouble previousTime = glutGet(GLUT_ELAPSED_TIME);
 
-bool debugColisor = false;
+bool debugState = false;
 bool pause = false;
 
+Minimapa minimapa;
 Personagem personagem;
 MyGameUI gameUI;
 Arena arena;
@@ -150,7 +154,7 @@ static void controlaTiros(GLfloat dt)
         {
             tirosInimigo[i]->Move(dt);
 
-            tirosInimigo[i]->setDebug(debugColisor);
+            tirosInimigo[i]->setDebug(debugState);
             if (!tirosInimigo[i]->IsValido())
             {
                 delete tirosInimigo[i];
@@ -167,7 +171,7 @@ static void controlaTiros(GLfloat dt)
         if (tiros[i])
         {
             tiros[i]->Move(dt);
-            tiros[i]->setDebug(debugColisor);
+            tiros[i]->setDebug(debugState);
 
             for (int b = qtBarril - 1; b >= 0; --b)
             {
@@ -243,7 +247,7 @@ static void controlaBarris(GLfloat dt)
         if (!barris[i])
             continue;
 
-        barris[i]->setDebug(debugColisor);
+        barris[i]->setDebug(debugState);
         barris[i]->AtualizaInimigo(dt, .0f, .0f, .0f);
         // criaTiros(barris[i]->Atirar(now, VelocidadeTiro), tirosInimigo);
         barris[i]->Move(dt);
@@ -285,7 +289,7 @@ static void desenhaUI2D()
     glLoadIdentity();
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_LIGHTING);
-    gameUI.SetViewport(Width,Height);
+    gameUI.SetViewport(Width, Height);
     gameUI.Desenha();
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
@@ -295,7 +299,40 @@ static void desenhaUI2D()
     glPopMatrix();
     glMatrixMode(GL_MODELVIEW);
 }
+// ------------------------------------------------------------------
+// Minimapa: renderiza a cena de cima + marcadores coloridos
+// ------------------------------------------------------------------
+static void desenhaCena3D()
+{
+    personagem.Desenha();
+    arena.Desenha();
+    desenhaTiros();
+    desenhaBarris();
+}
 
+static void desenhaMinimapa()
+{
+    minimapa.Begin(Width, Height);
+    desenhaCena3D();
+    // Overlay de marcadores
+    float pj[2];
+    personagem.getPos(pj[0], pj[1]);
+
+    // Junta barris numa lista plana (x,y)
+    float inimigos[qtBarril * 2];
+    int nInim = 0;
+    for (int i = 0; i < qtBarril; ++i) {
+        if (!barris[i]) continue;
+        float bx, by, bz;
+        barris[i]->GetPosition(bx, by, bz);
+        inimigos[2 * nInim]     = bx;
+        inimigos[2 * nInim + 1] = by;
+        ++nInim;
+    }
+    minimapa.DesenhaMarcadores(pj, inimigos, nInim);
+
+    minimapa.End(Width, Height);
+}
 // ------------------------------------------------------------------
 // Cena
 // ------------------------------------------------------------------
@@ -306,15 +343,15 @@ void renderScene(void)
     camera_apply(); // 1) câmera
     capturaMatrizesCamera();
     lighting_apply(); // 2) luzes (na MODELVIEW da câmera)
-
-    // 3) objetos 3D
+    lighting_debug(debugState);
     personagem.Desenha();
     arena.Desenha(); // <-- Adicione isso AQUI
     desenhaTiros();
     desenhaBarris();
-
+    
     // 4) HUD por cima (troca de projeção e volta)
     desenhaUI2D();
+    desenhaMinimapa();
 
     glutSwapBuffers();
 }
@@ -394,10 +431,14 @@ void keyPress(unsigned char key, int, int)
     case '4':
         lighting_preset_sol();
         break;
+    case 'n':
+    case 'N':
+        lighting_set_night_mode(!lighting_is_night_mode());
+        break;
     case 'v':
     case 'V':
-        debugColisor = !debugColisor;
-        personagem.setDebug(debugColisor);
+        debugState = !debugState;
+        personagem.setDebug(debugState);
         break;
     case 'p':
     case 'P':
@@ -643,8 +684,7 @@ void ConfigurarUsandoXML()
         ladoBarril = config.arena.largura / 4;
 
     arena.Configurar(config);
-
-
+    minimapa.Configurar(config);
 }
 // ------------------------------------------------------------------
 int main(int argc, char *argv[])
