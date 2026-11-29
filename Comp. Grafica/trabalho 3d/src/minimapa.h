@@ -23,10 +23,6 @@ public:
     // Restaura viewport e projeção.
     void End(int w, int h);
 
-    // Overlay de marcadores coloridos (verde jogador, vermelho inimigo).
-    // Chamar APÓS Begin() + render da cena + marcadores.
-    void DesenhaMarcadores(const float posJogador[2],
-                           const float *inimigosXY, int nInimigos);
 };
 
 #endif

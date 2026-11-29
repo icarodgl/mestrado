@@ -50,13 +50,22 @@ void Barril::Desenha()
         glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
         glRotatef(-anguloRotacao, 0.0f, 1.0f, 0.0f);
         glScalef(escalaMalha, escalaMalha, escalaMalha);
-        // glTranslatef(0.0f, 0, 0.0f);
-        malhaBarril->draw(texturaBarril);
+
+        // Material customizado — só do barril
+        Material matBarril;
+        matBarril.ambient[0]    = matBarril.ambient[1]    = matBarril.ambient[2]    = 0.2f;
+        matBarril.diffuse[0]    = matBarril.diffuse[1]    = matBarril.diffuse[2]    = 1.0f;
+        matBarril.specular[0]   = matBarril.specular[1]   = matBarril.specular[2]   = 0.9f;
+        matBarril.specular[3]   = 1.0f;
+        matBarril.shininess     = 120.0f;
+
+        malhaBarril->draw(texturaBarril, matBarril);
+
         glPopMatrix();
+
         if (temInimigo && inimigo)
             inimigo->Desenha();
     }
-
     DesenhaVida();
     DesenhaDebug();
 }

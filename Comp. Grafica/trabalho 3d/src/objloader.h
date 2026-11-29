@@ -7,6 +7,13 @@
 #define OBJ_LOADER_H
 using namespace std;
 
+struct Material {
+    GLfloat ambient[4]   = { 0.2f, 0.2f, 0.2f, 1.0f };
+    GLfloat diffuse[4]   = { 0.8f, 0.8f, 0.8f, 1.0f };
+    GLfloat specular[4]  = { 0.0f, 0.0f, 0.0f, 1.0f };
+    GLfloat emission[4]  = { 0.0f, 0.0f, 0.0f, 1.0f };
+    GLfloat shininess    = 0.0f;
+};
 typedef struct POS{
     float x;
     float y;
@@ -41,6 +48,7 @@ class mesh{
     mesh(){};
     bool loadMesh(string path);//Path é o caminho para o arquivo .obj e deve conter o nome do arquivo.obj
     void draw(GLfloat Textura) const;
+    void draw(GLfloat textura, const Material &mat) const;   // <-- NOVO
     void inverterTextura(){inverterV = true;};
 };
 #endif

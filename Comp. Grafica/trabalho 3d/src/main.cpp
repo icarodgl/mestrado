@@ -304,6 +304,8 @@ static void desenhaUI2D()
 // ------------------------------------------------------------------
 static void desenhaCena3D()
 {
+    if(debugState)
+        lighting_debug_draw();
     personagem.Desenha();
     arena.Desenha();
     desenhaTiros();
@@ -314,23 +316,6 @@ static void desenhaMinimapa()
 {
     minimapa.Begin(Width, Height);
     desenhaCena3D();
-    // Overlay de marcadores
-    float pj[2];
-    personagem.getPos(pj[0], pj[1]);
-
-    // Junta barris numa lista plana (x,y)
-    float inimigos[qtBarril * 2];
-    int nInim = 0;
-    for (int i = 0; i < qtBarril; ++i) {
-        if (!barris[i]) continue;
-        float bx, by, bz;
-        barris[i]->GetPosition(bx, by, bz);
-        inimigos[2 * nInim]     = bx;
-        inimigos[2 * nInim + 1] = by;
-        ++nInim;
-    }
-    minimapa.DesenhaMarcadores(pj, inimigos, nInim);
-
     minimapa.End(Width, Height);
 }
 // ------------------------------------------------------------------
@@ -345,7 +330,7 @@ void renderScene(void)
     lighting_apply(); // 2) luzes (na MODELVIEW da câmera)
     lighting_debug(debugState);
     personagem.Desenha();
-    arena.Desenha(); // <-- Adicione isso AQUI
+    arena.Desenha();
     desenhaTiros();
     desenhaBarris();
     

@@ -225,8 +225,14 @@ void Personagem::DesenhaArma()
     glTranslatef(0.0f, 0.0f, 0.0f); // põe o cabo (minY) na mão
     glScalef(escalaArma, escalaArma, escalaArma);
 
+        Material matArma;
+        matArma.ambient[0]    = matArma.ambient[1]    = matArma.ambient[2]    = 0.2f;
+        matArma.diffuse[0]    = matArma.diffuse[1]    = matArma.diffuse[2]    = 1.0f;
+        matArma.specular[0]   = matArma.specular[1]   = matArma.specular[2]   = 1.0f;
+        matArma.specular[3]   = 1.0f;
+        matArma.shininess     = 120.0f;
 
-    malhaArma.draw(texturaArma);
+    malhaArma.draw(texturaArma,matArma);
     glPopMatrix();
 }
 static void garanteMalhaPersonagem()

@@ -119,54 +119,58 @@ for (unsigned int i = 0; i < vertIndex.size(); i++)
     }
     return true;
 }
+static void applyMaterial(const Material &m)
+{
+    // glDisable(GL_COLOR_MATERIAL);
 
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT,   m.ambient);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE,   m.diffuse);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR,  m.specular);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION,  m.emission);
+    glMaterialf (GL_FRONT_AND_BACK, GL_SHININESS, m.shininess);
+}
 void mesh::draw(GLfloat textura) const
 {
+    // Material default: preserva o comportamento atual
+    Material def;
+    if (textura == 0) {
+        // sem textura — difusa mais escura (era 0.5)
+        def.diffuse[0] = def.diffuse[1] = def.diffuse[2] = 0.5f;
+        def.diffuse[3] = 1.0f;   // <-- CORREÇÃO: era 5.0f (bug)
+    }
+    draw(textura, def);
+}
+void mesh::draw(GLfloat textura, const Material &mat) const
+{
+    applyMaterial(mat);
+
     if (textura == 0)
     {
-        GLfloat emissao[] = {0.0f, 0.0f, 0.0f, 1.0f};
-        GLfloat amb[] = {0.2f, 0.2f, 0.2f, 1.0f};
-        GLfloat dif[] = {0.5f, 0.5f, 0.5f, 5.0f};
-        glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, emissao);
-        glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, amb);
-        glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, dif);
-
         glBegin(GL_TRIANGLES);
         for (unsigned int i = 0; i + 2 < vertsS.size(); i += 3)
         {
             for (int j = 0; j < 3; ++j)
             {
-                glNormal3f(vertsS[i + j].vNorm.x, vertsS[i + j].vNorm.y, vertsS[i + j].vNorm.z);
-                glVertex3f(vertsS[i + j].vPos.x, vertsS[i + j].vPos.y, vertsS[i + j].vPos.z);
+                glNormal3f(vertsS[i+j].vNorm.x, vertsS[i+j].vNorm.y, vertsS[i+j].vNorm.z);
+                glVertex3f(vertsS[i+j].vPos.x,  vertsS[i+j].vPos.y,  vertsS[i+j].vPos.z);
             }
         }
         glEnd();
     }
     else
     {
-        GLfloat emissao[] = {0.0f, 0.0f, 0.0f, 1.0f};
-        GLfloat amb[] = {0.2f, 0.2f, 0.2f, 1.0f};
-        GLfloat dif[] = {1.0f, 1.0f, 1.0f, 1.0f};
-        glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, emissao);
-        glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, amb);
-        glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, dif);
-
-        
         texture_enable();
-
         glBindTexture(GL_TEXTURE_2D, textura);
+
         glBegin(GL_TRIANGLES);
         for (unsigned int i = 0; i + 2 < vertsS.size(); i += 3)
         {
             for (int j = 0; j < 3; ++j)
             {
-                // inverter textura
-                float v = inverterV ? (1.0f - vertsS[i + j].vTex.v) : vertsS[i + j].vTex.v;
-                glTexCoord2f(vertsS[i + j].vTex.u, v);
-                // glTexCoord2f(vertsS[i+j].vTex.u, vertsS[i+j].vTex.v);
-
-                glNormal3f(vertsS[i + j].vNorm.x, vertsS[i + j].vNorm.y, vertsS[i + j].vNorm.z);
-                glVertex3f(vertsS[i + j].vPos.x, vertsS[i + j].vPos.y, vertsS[i + j].vPos.z);
+                float v = inverterV ? (1.0f - vertsS[i+j].vTex.v) : vertsS[i+j].vTex.v;
+                glTexCoord2f(vertsS[i+j].vTex.u, v);
+                glNormal3f(vertsS[i+j].vNorm.x, vertsS[i+j].vNorm.y, vertsS[i+j].vNorm.z);
+                glVertex3f(vertsS[i+j].vPos.x,  vertsS[i+j].vPos.y,  vertsS[i+j].vPos.z);
             }
         }
         glEnd();

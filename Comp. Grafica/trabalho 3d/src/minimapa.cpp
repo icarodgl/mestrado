@@ -44,24 +44,3 @@ void Minimapa::End(int w, int h)
     glMatrixMode(GL_MODELVIEW);  glPopMatrix();
     glViewport(0, 0, w, h);
 }
-
-void Minimapa::DesenhaMarcadores(const float posJogador[2],
-                                 const float *inimigosXY, int nInimigos)
-{
-    // Jogador: verde
-    glColor3f(0.1f, 1.0f, 0.2f);
-    glPointSize(8.0f);
-    glBegin(GL_POINTS);
-    glVertex3f(posJogador[0], posJogador[1], 100.0f);
-    glEnd();
-
-    // Inimigos/barris: vermelho
-    if (nInimigos > 0 && inimigosXY) {
-        glColor3f(1.0f, 0.2f, 0.2f);
-        glPointSize(6.0f);
-        glBegin(GL_POINTS);
-        for (int i = 0; i < nInimigos; ++i)
-            glVertex3f(inimigosXY[2*i], inimigosXY[2*i+1], 100.0f);
-        glEnd();
-    }
-}
