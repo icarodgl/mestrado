@@ -6,7 +6,6 @@
 #include <GL/glut.h>
 #include "assets.h"
 
-
 Barril::~Barril()
 {
     delete inimigo;
@@ -53,18 +52,21 @@ void Barril::Desenha()
 
         // Material customizado — só do barril
         Material matBarril;
-        matBarril.ambient[0]    = matBarril.ambient[1]    = matBarril.ambient[2]    = 0.2f;
-        matBarril.diffuse[0]    = matBarril.diffuse[1]    = matBarril.diffuse[2]    = 1.0f;
-        matBarril.specular[0]   = matBarril.specular[1]   = matBarril.specular[2]   = 0.9f;
-        matBarril.specular[3]   = 1.0f;
-        matBarril.shininess     = 120.0f;
+        matBarril.ambient[0] = matBarril.ambient[1] = matBarril.ambient[2] = 0.2f;
+        matBarril.diffuse[0] = matBarril.diffuse[1] = matBarril.diffuse[2] = 1.0f;
+        matBarril.specular[0] = matBarril.specular[1] = matBarril.specular[2] = 0.9f;
+        matBarril.specular[3] = 1.0f;
+        matBarril.shininess = 120.0f;
 
         malhaBarril->draw(texturaBarril, matBarril);
 
         glPopMatrix();
 
         if (temInimigo && inimigo)
+        {
+            inimigo->debugMode = debugMode;
             inimigo->Desenha();
+        }
     }
     DesenhaVida();
     DesenhaDebug();
@@ -112,16 +114,13 @@ void Barril::DesenhaVida()
 }
 void Barril::AtualizaInimigo(float dt, GLfloat lookX, GLfloat lookY, GLfloat lookZ)
 {
-    if (!inimigo)
-        return;
-
-    float dx = lookX - cx;
-    float dy = lookY - cy;
-    float angulo = atan2f(dy, dx) * 180.0f / M_PI;
+    if (!inimigo) return;
 
     inimigo->Atualiza(dt);
     inimigo->SetPosicao(cx - escalaMalha * 1.5, cy, cz + 45);
-    inimigo->SetArmaLook(angulo);
+
+    float alvo[3] = { lookX, lookY, lookZ };
+    inimigo->SetArmaLook(alvo);
 }
 
 bool Barril::Valido()
@@ -131,4 +130,10 @@ bool Barril::Valido()
 
 void Barril::Atingido() { vida--; }
 
-Tiro *Barril::Atirar(GLfloat, GLfloat) { return nullptr; }
+// barril.cpp
+Tiro *Barril::Atirar(GLfloat tempo, GLfloat velocidadeTiro)
+{
+    if (!temInimigo || !inimigo || !inimigo->Valido())
+        return nullptr;
+    return inimigo->Atirar(tempo, velocidadeTiro);
+}

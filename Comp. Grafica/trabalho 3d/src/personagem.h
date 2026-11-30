@@ -19,6 +19,7 @@ class Personagem : public ColidivelCilindro
     };
     int vida;
     GLfloat gX = 0;
+    GLfloat gZ = 0;
     GLfloat gY = -180;
     GLfloat ultimoX = 0.0f;
     GLfloat ultimoY = 0.0f;
@@ -111,10 +112,11 @@ public:
         theta += dir * velocidade;
         SetRotateColisorZ(theta);
     }
-    void getPos(GLfloat &x, GLfloat &y)
+    void getPos(GLfloat &x, GLfloat &y,GLfloat &z)
     {
         x = gX;
         y = gY;
+        z = gZ;
     }
     GLfloat getAngulo() const { return theta; }
     void getDirecao(GLfloat &dx, GLfloat &dy) const

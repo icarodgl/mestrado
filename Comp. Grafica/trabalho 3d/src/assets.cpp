@@ -44,7 +44,8 @@ void Assets::Shutdown()
     m_malhaCone.vertsPos.clear();
     m_malhaArvore.vertsPos.clear();
     m_framesInimigo.clear();
-
+    m_malhaPersonagem.vertsPos.clear();
+    m_malhaArma.vertsPos.clear();
     m_iniciado = false;
 }
 
@@ -165,5 +166,20 @@ void Assets::carregaMalhas()
         }
         else
             fprintf(stderr, "Assets: FALHA frame inimigo %d\n", i);
+    }
+    // Personagem
+    if (loadMeshSafe(m_malhaPersonagem, "./src/assets/mirando.obj"))
+    {
+        calculaBoundingBox(m_malhaPersonagem,
+                           m_escalaPersonagem,
+                           m_minYPersonagem,
+                           90.0f); // 90 = altura visual alvo
+    }
+
+    // Arma
+    if (loadMeshSafe(m_malhaArma, "src/assets/arma.obj"))
+    {
+        // Arma não precisa de bbox pra escala — só mantém 1.0
+        m_escalaArma = 1.0f;
     }
 }

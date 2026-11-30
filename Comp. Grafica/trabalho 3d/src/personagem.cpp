@@ -9,24 +9,23 @@
 #include <GL/glut.h>
 #include "animation.h"
 #include "texture.h"
+#include "assets.h"
 using namespace std;
 
-static mesh malhaPersonagem;
-static bool malhaCarregada = false;
-static float malhaEscala = 1.0f;
-static float malhaOffsetY = 0.0f; // para apoiar a base em y=0 do modelo
-static float malhaMinY = 0.0f;
-// arma
-static mesh malhaArma;
-static GLfloat texturaArma;
-static bool malhaArmaCarregada = false;
-static bool texturaCarregada = false;
-static float escalaArma = 1.0;
+
+// Helpers que substituem os antigos garante*
+static const mesh &malhaPersonagemRef() { return Assets::Get().MalhaPersonagem(); }
+static const mesh &malhaArmaRef()       { return Assets::Get().MalhaArma(); }
+static GLuint      texturaArmaId()      { return Assets::Get().TexArma(); }
+static float       malhaEscalaVal()     { return Assets::Get().EscalaPersonagem(); }
+static float       malhaMinYVal()       { return Assets::Get().MinYPersonagem(); }
+static float       escalaArmaVal()      { return Assets::Get().EscalaArma(); }
+
 
 void Personagem::AtualizaLanterna()
 {
-    // Se a malha da arma ainda não foi carregada, não há pose válida.
-    if (malhaArma.vertsPos.empty())
+    mesh malhaArma = malhaArmaRef();
+    if (malhaArma.vertsS.empty())
         return;
 
     // ---------- 1) Descobre a malha ativa (igual ao Atirar/DesenhaArma) ----------
@@ -62,15 +61,15 @@ void Personagem::AtualizaLanterna()
     glTranslatef(gX, gY, 0.0f);
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
     glRotatef(theta + 180.0f, 0.0f, 1.0f, 0.0f);
-    glScalef(malhaEscala, malhaEscala, malhaEscala);
-    glTranslatef(0.0f, -malhaMinY, 0.0f);
+    glScalef(escalaArmaVal(), escalaArmaVal(), escalaArmaVal());
+    glTranslatef(0.0f, -escalaArmaVal(), 0.0f);
 
     glTranslatef(mao.x, mao.y, mao.z);
 
     glRotatef(thetaArma, 0.0f, 1.0f, 0.0f);      // yaw
     glRotatef(thetaArmaPitch, 1.0f, 0.0f, 0.0f); // pitch
 
-    glScalef(escalaArma, escalaArma, escalaArma);
+    glScalef(escalaArmaVal(), escalaArmaVal(), escalaArmaVal());
     glTranslatef(0.0f, 0.0f, 1.2f);
 
     GLfloat mv[16];
@@ -131,51 +130,12 @@ void Personagem::AtualizaLanterna()
         glDisable(L);
     }
 }
-static void garanteTextura()
-{
-    if (texturaCarregada)
-        return;
 
-    texturaArma = loadBMP("src/assets/arma.bmp");
-    if (texturaArma == 0)
-        fprintf(stderr, "Barril: FALHA ao carregar barril.bmp\n");
-    else
-        printf("Barril: textura OK texId=%u\n", texturaArma);
 
-    texturaCarregada = true;
-}
-static void garanteMalhaArma()
-{
-
-    if (malhaArmaCarregada)
-        return;
-
-    if (!malhaArma.loadMesh("src/assets/arma.obj"))
-        fprintf(stderr, "Falha ao carregar arma.obj\n");
-
-    if (!malhaArma.vertsPos.empty())
-    {
-        float mn[3] = {1e30f, 1e30f, 1e30f};
-        float mx[3] = {-1e30f, -1e30f, -1e30f};
-        for (auto &v : malhaArma.vertsPos)
-        {
-            mn[0] = fminf(mn[0], v.x);
-            mn[1] = fminf(mn[1], v.y);
-            mn[2] = fminf(mn[2], v.z);
-            mx[0] = fmaxf(mx[0], v.x);
-            mx[1] = fmaxf(mx[1], v.y);
-            mx[2] = fmaxf(mx[2], v.z);
-        }
-    }
-    garanteTextura();
-    malhaArma.inverterTextura();
-    malhaArmaCarregada = true;
-}
 void Personagem::DesenhaArma()
 {
-    garanteMalhaArma();
-    if (malhaArma.vertsPos.empty())
-        return;
+    const mesh &m = malhaArmaRef();
+    if (m.vertsPos.empty()) return;
 
     // ---- Malha ativa da animação ----
     const mesh *malhaAtiva = nullptr;
@@ -211,8 +171,8 @@ void Personagem::DesenhaArma()
     glTranslatef(gX, gY, 0.0f);
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);       // deita Blender Y-up
     glRotatef(theta + 180, 0.0f, 1.0f, 0.0f); // gira com o corpo
-    glScalef(malhaEscala, malhaEscala, malhaEscala);
-    glTranslatef(0.0f, -malhaMinY, 0.0f);
+    glScalef(malhaEscalaVal(), malhaEscalaVal(), malhaEscalaVal());
+    glTranslatef(0.0f, -malhaMinYVal(), 0.0f);
 
     // ---- Ancora no vértice 100 (coordenadas Blender) ----
     glTranslatef(mao.x, mao.y, mao.z);
@@ -223,7 +183,7 @@ void Personagem::DesenhaArma()
 
     // ---- Corrige pivô da arma + escala ----
     glTranslatef(0.0f, 0.0f, 0.0f); // põe o cabo (minY) na mão
-    glScalef(escalaArma, escalaArma, escalaArma);
+    glScalef(escalaArmaVal(), escalaArmaVal(), escalaArmaVal());
 
         Material matArma;
         matArma.ambient[0]    = matArma.ambient[1]    = matArma.ambient[2]    = 0.2f;
@@ -232,40 +192,8 @@ void Personagem::DesenhaArma()
         matArma.specular[3]   = 1.0f;
         matArma.shininess     = 120.0f;
 
-    malhaArma.draw(texturaArma,matArma);
+    m.draw(texturaArmaId(),matArma);
     glPopMatrix();
-}
-static void garanteMalhaPersonagem()
-{
-    if (malhaCarregada)
-        return;
-
-    if (!malhaPersonagem.loadMesh("./src/assets/mirando.obj"))
-        fprintf(stderr, "Falha ao carregar assets/mirando.obj\n");
-
-    if (!malhaPersonagem.vertsPos.empty())
-    {
-        float mn[3] = {1e30f, 1e30f, 1e30f};
-        float mx[3] = {-1e30f, -1e30f, -1e30f};
-        for (auto &v : malhaPersonagem.vertsPos)
-        {
-            mn[0] = fminf(mn[0], v.x);
-            mn[1] = fminf(mn[1], v.y);
-            mn[2] = fminf(mn[2], v.z);
-            mx[0] = fmaxf(mx[0], v.x);
-            mx[1] = fmaxf(mx[1], v.y);
-            mx[2] = fmaxf(mx[2], v.z);
-        }
-
-        malhaMinY = mn[1];
-
-        // Altura do modelo no Blender (Y-up). Queremos que a altura visual
-        // no jogo seja ~ 2 * raioCabeca = 60 unidades (ou ajuste o fator).
-        float altura = mx[1] - mn[1];
-        float maior = fmaxf(altura, fmaxf(mx[0] - mn[0], mx[2] - mn[2]));
-        malhaEscala = (maior > 1e-4f) ? (90.0f / maior) : 1.0f;
-    }
-    malhaCarregada = true;
 }
 
 void Personagem::GaranteAnimacao()
@@ -335,7 +263,6 @@ void Personagem::AtualizaAnimacaoAnim(float dt)
 }
 void Personagem::DesenhaPersonagem(GLfloat x, GLfloat y)
 {
-    garanteMalhaPersonagem();
 
     // Verifica se há animação carregada
     if (animParado.empty() && animAndandoFrente.empty())
@@ -345,8 +272,8 @@ void Personagem::DesenhaPersonagem(GLfloat x, GLfloat y)
     glTranslatef(x, y, 0.0f);
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
     glRotatef(theta + 180, 0.0f, 1.0f, 0.0f);
-    glScalef(malhaEscala, malhaEscala, malhaEscala);
-    glTranslatef(0.0f, -malhaMinY, 0.0f);
+    glScalef(malhaEscalaVal(), malhaEscalaVal(), malhaEscalaVal());
+    glTranslatef(0.0f, -malhaMinYVal(), 0.0f);
 
     switch (direcaoAtual)
     {
@@ -397,10 +324,11 @@ void Personagem::Mover(GLfloat dir)
     if ((gX > ((larguraArena / 2) - raioCabeca) and vx > 0) or (gX < -((larguraArena / 2) - raioCabeca) and vx < 0))
         return;
 
-    this->gX += vx;
-    this->gY += vy;
+    gX += vx;
+    gY += vy;
+    gZ = 0.0;
 
-    SetPosColisor(gX, gY, 0.0); // Atualiza o colisor
+    SetPosColisor(gX, gY, gZ); // Atualiza o colisor
 }
 void Personagem::MoverLado(GLfloat dir)
 {
@@ -414,7 +342,7 @@ Tiro *Personagem::Atirar(GLfloat VelocidadeTiro)
 {
     const float zFallback = 50.0f;
 
-    if (!malhaArmaCarregada || malhaArma.vertsPos.empty())
+    if (malhaArmaRef().vertsPos.empty())
         return new Tiro(gX, gY, zFallback, 0, 1, 0, VelocidadeTiro);
 
     // malha ativa (igual ao DesenhaArma)
@@ -450,8 +378,8 @@ Tiro *Personagem::Atirar(GLfloat VelocidadeTiro)
     glTranslatef(gX, gY, 0.0f);
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
     glRotatef(theta + 180.0f, 0.0f, 1.0f, 0.0f);
-    glScalef(malhaEscala, malhaEscala, malhaEscala);
-    glTranslatef(0.0f, -malhaMinY, 0.0f);
+    glScalef(malhaEscalaVal(), malhaEscalaVal(), malhaEscalaVal());
+    glTranslatef(0.0f, -malhaMinYVal(), 0.0f);
 
     // ---- pivô da ARMA (não do tiro) ----
     glTranslatef(mao.x, mao.y, mao.z);
@@ -462,7 +390,7 @@ Tiro *Personagem::Atirar(GLfloat VelocidadeTiro)
     // se quiser colocar o pivô da arma no minY do OBJ da arma:
     // glTranslatef(0.0f, -armaMinY, 0.0f);
 
-    glScalef(escalaArma, escalaArma, escalaArma);
+    glScalef(escalaArmaVal(), escalaArmaVal(), escalaArmaVal());
     glTranslatef(0.0f, 0.05f, 1.1f);
 
     GLfloat mv[16];
@@ -549,7 +477,7 @@ void Personagem::Desenha()
 bool Personagem::GetPoseCano(float &px, float &py, float &pz,
                              float &dx, float &dy, float &dz) const
 {
-    if (malhaArma.vertsPos.empty())
+    if (malhaArmaRef().vertsPos.empty())
         return false;
 
     const mesh *malhaAtiva = nullptr;
@@ -583,15 +511,15 @@ bool Personagem::GetPoseCano(float &px, float &py, float &pz,
     glTranslatef(gX, gY, 0.0f);
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
     glRotatef(theta + 180.0f, 0.0f, 1.0f, 0.0f);
-    glScalef(malhaEscala, malhaEscala, malhaEscala);
-    glTranslatef(0.0f, -malhaMinY, 0.0f);
+    glScalef(malhaEscalaVal(), malhaEscalaVal(), malhaEscalaVal());
+    glTranslatef(0.0f, -malhaMinYVal(), 0.0f);
 
     glTranslatef(mao.x, mao.y, mao.z);
 
     glRotatef(thetaArma, 0.0f, 1.0f, 0.0f);
     glRotatef(thetaArmaPitch, 1.0f, 0.0f, 0.0f);
 
-    glScalef(escalaArma, escalaArma, escalaArma);
+    glScalef(escalaArmaVal(), escalaArmaVal(), escalaArmaVal());
     glTranslatef(0.0f, 0.2f, 0.8f);
 
     GLfloat mv[16];

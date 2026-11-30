@@ -29,33 +29,38 @@ public:
     void Shutdown();
 
     // ---- Getters de malhas ----
-    const mesh &MalhaBarril()      const { return m_malhaBarril; }
-    const mesh &MalhaBala()        const { return m_malhaBala; }
-    const mesh &MalhaCone()        const { return m_malhaCone; }
-    const mesh &MalhaArvore()      const { return m_malhaArvore; }
+    const mesh &MalhaBarril() const { return m_malhaBarril; }
+    const mesh &MalhaBala() const { return m_malhaBala; }
+    const mesh &MalhaCone() const { return m_malhaCone; }
+    const mesh &MalhaArvore() const { return m_malhaArvore; }
+    const mesh &MalhaPersonagem() const { return m_malhaPersonagem; }
+    const mesh &MalhaArma() const { return m_malhaArma; }
     const std::vector<mesh> &FramesInimigo() const { return m_framesInimigo; }
 
     // ---- Getters de texturas ----
-    GLuint TexBarril()      const { return m_texBarril; }
-    GLuint TexBala()        const { return m_texBala; }
-    GLuint TexCone()        const { return m_texCone; }
-    GLuint TexArvore()      const { return m_texArvore; }
-    GLuint TexChao()        const { return m_texChao; }
-    GLuint TexInimigo()     const { return m_texInimigo; }
-    GLuint TexArma()        const { return m_texArma; }
+    GLuint TexBarril() const { return m_texBarril; }
+    GLuint TexBala() const { return m_texBala; }
+    GLuint TexCone() const { return m_texCone; }
+    GLuint TexArvore() const { return m_texArvore; }
+    GLuint TexChao() const { return m_texChao; }
+    GLuint TexInimigo() const { return m_texInimigo; }
+    GLuint TexArma() const { return m_texArma; }
 
     // Skybox (6 faces + panorama)
     const GLuint *SkyboxFaces() const { return m_texSkybox; }
     const GLuint *SkyboxFacesNoite() const { return m_texSkyboxNoite; }
-    GLuint SkyboxEsfera()       const { return m_texSkyboxEsfera; }
+    GLuint SkyboxEsfera() const { return m_texSkyboxEsfera; }
 
     // ---- Escalas/offsets pré-calculados ----
-    float EscalaBala()       const { return m_escalaBala; }
-    float MinYBala()         const { return m_minYBala; }
-    float EscalaBarril()     const { return m_escalaBarril; }
-    float MinYBarril()       const { return m_minYBarril; }
-    float MinYCone()   const { return m_minYCone; }
+    float EscalaBala() const { return m_escalaBala; }
+    float MinYBala() const { return m_minYBala; }
+    float EscalaBarril() const { return m_escalaBarril; }
+    float MinYBarril() const { return m_minYBarril; }
+    float MinYCone() const { return m_minYCone; }
     float MinYArvore() const { return m_minYArvore; }
+    float EscalaPersonagem() const { return m_escalaPersonagem; }
+    float MinYPersonagem()   const { return m_minYPersonagem; }
+    float EscalaArma()       const { return m_escalaArma; }
     // Impede cópia acidental
     Assets(const Assets &) = delete;
     Assets &operator=(const Assets &) = delete;
@@ -74,33 +79,38 @@ private:
     std::vector<mesh> m_framesInimigo;
 
     // ---- Texturas ----
-    GLuint m_texBarril      = 0;
-    GLuint m_texBala        = 0;
-    GLuint m_texCone        = 0;
-    GLuint m_texArvore      = 0;
-    GLuint m_texChao        = 0;
-    GLuint m_texInimigo     = 0;
-    GLuint m_texArma        = 0;
-    GLuint m_texSkybox[6]   = {0,0,0,0,0,0};
-    GLuint m_texSkyboxNoite[6] = {0,0,0,0,0,0};
+    GLuint m_texBarril = 0;
+    GLuint m_texBala = 0;
+    GLuint m_texCone = 0;
+    GLuint m_texArvore = 0;
+    GLuint m_texChao = 0;
+    GLuint m_texInimigo = 0;
+    GLuint m_texArma = 0;
+    GLuint m_texSkybox[6] = {0, 0, 0, 0, 0, 0};
+    GLuint m_texSkyboxNoite[6] = {0, 0, 0, 0, 0, 0};
     GLuint m_texSkyboxEsfera = 0;
+mesh m_malhaPersonagem;
+mesh m_malhaArma;
+
 
     // ---- Escalas/offsets calculados no load ----
-    float m_escalaBala   = 1.0f;
-    float m_minYBala     = 0.0f;
+    float m_escalaBala = 1.0f;
+    float m_minYBala = 0.0f;
     float m_escalaBarril = 48.0f;
-    float m_minYBarril   = 100.0f;
-    float m_minYCone   = 0.0f;
+    float m_minYBarril = 100.0f;
+    float m_minYCone = 0.0f;
     float m_minYArvore = 0.0f;
-
+    float m_escalaPersonagem = 1.0f;
+    float m_minYPersonagem   = 0.0f;
+    float m_escalaArma       = 50.0f;
     // ---- Helpers internos ----
     void carregaMalhas();
     void carregaTexturas();
 
     static GLuint loadTex(const char *caminho);
-    static bool   loadMeshSafe(mesh &m, const char *caminho);
-    static void   calculaBoundingBox(const mesh &m, float &escala,
-                                     float &minY, float tamanhoAlvo);
+    static bool loadMeshSafe(mesh &m, const char *caminho);
+    static void calculaBoundingBox(const mesh &m, float &escala,
+                                   float &minY, float tamanhoAlvo);
 };
 
 #endif

@@ -174,17 +174,13 @@ static void controlaTiros(GLfloat dt)
 
             for (int b = qtBarril - 1; b >= 0; --b)
             {
-                if (barris[b] && tiros[i]->ColideCilindro3D(*tiros[i], *barris[b]))
+                if (barris[b] && barris[b]->TestaColisao(*tiros[i]))
                 {
-                    barris[b]->Atingido();
                     tiros[i]->Atingido();
                     gameUI.Ponto();
                     if (!barris[b]->Valido())
                         gameUI.BarrilDestruido();
 
-                    // delete tiros[i];
-                    // tiros[i] = nullptr;
-                    // break;
                 }
             }
             if (tiros[i] && !tiros[i]->IsValido())
@@ -222,8 +218,8 @@ static void controlaBarris(GLfloat dt)
     if (pause)
         return;
     GLfloat now = glutGet(GLUT_ELAPSED_TIME);
-    GLfloat px, py;
-    personagem.getPos(px, py);
+    GLfloat px, py,pz;
+    personagem.getPos(px, py,pz);
 
     if (now > tempoCriarBarril)
     {
@@ -247,8 +243,8 @@ static void controlaBarris(GLfloat dt)
             continue;
 
         barris[i]->setDebug(debugState);
-        barris[i]->AtualizaInimigo(dt, .0f, .0f, .0f);
-        // criaTiros(barris[i]->Atirar(now, VelocidadeTiro), tirosInimigo);
+        barris[i]->AtualizaInimigo(dt, px, py, pz + 60.0f);
+        criaTiros(barris[i]->Atirar(now, VelocidadeTiro), tirosInimigo);
         barris[i]->Move(dt);
 
         if (barris[i]->ColideCilindro3D(*barris[i], personagem))
@@ -560,7 +556,7 @@ void idle(void)
     personagem.SetDirecaoMovimento(dx, dy);
     personagem.AtualizaAnimacaoAnim(dt);
     InimigoCamera = barrilAlvoIdx();
-    GLfloat px, py;
+    GLfloat px, py, pz;
 
     switch (camera_get_mode())
     {
@@ -569,24 +565,24 @@ void idle(void)
         {
             float bx, by, bz;
             barris[InimigoCamera]->GetPosition(bx, by, bz);
-            camera_instance().setPosition(bx, by, bz + 100);
-            float pxp, pyp;
-            personagem.getPos(pxp, pyp);
+            camera_instance().setPosition(bx-60, by-10, bz + 150);
+            float pxp, pyp, pz;
+            personagem.getPos(pxp, pyp,pz);
             camera_instance().setTarget(pxp, pyp, 100);
         }
         else
         {
 
             // fallback: olha pro personagem com a câmera de cima
-            personagem.getPos(px, py);
+            personagem.getPos(px, py,pz);
             camera_instance().setPosition(px, py - 300.0f, 250.0f);
-            camera_instance().setTarget(px, py, 0.0f);
+            camera_instance().setTarget(px, py, pz);
         }
         break;
 
     case CAM_FIRST_PERSON:
     case CAM_THERD_PERSON:
-        personagem.getPos(px, py);
+        personagem.getPos(px, py,pz);
         camera_set_target(px, py, 5.0f);
         camera_set_direcao(personagem.getAngulo());
         break;
@@ -622,15 +618,15 @@ void idle(void)
         else
         {
             // fallback: 1ª pessoa
-            personagem.getPos(px, py);
-            camera_set_target(px, py, 60.0f);
+            personagem.getPos(px, py,pz);
+            camera_set_target(px, py, pz + 60.0f);
             camera_set_direcao(personagem.getAngulo());
         }
         break;
     }
     default:
-        personagem.getPos(px, py);
-        camera_set_target(px, py, 5.0f);
+        personagem.getPos(px, py,pz);
+        camera_set_target(px, py, pz + 5.0f);
         // camera_set_direcao(personagem.getAngulo());
         break;
     }
