@@ -196,19 +196,23 @@ void lighting_preset_jogo(void)
     fill.specular[2] = 0.0f;
     lighting_add(fill);
 
-    // Back light — direcional vindo de trás, cópia da key com posição espelhada
     Light back = light_default();
     back.type = LIGHT_DIRECTIONAL;
-    back.position[0] = 0;
-    back.position[1] = 800;
-    back.position[2] = -300;
-    back.position[3] = 0;
-    back.diffuse[0] = 0.6f;
-    back.diffuse[1] = 0.6f;
-    back.diffuse[2] = 0.7f; // leve azulado
-    back.specular[0] = 0.4f;
-    back.specular[1] = 0.4f;
-    back.specular[2] = 0.4f; // um pouco mais fraca que a key
+    back.position[0] = 0.0f;
+    back.position[1] = -1.0f; // -Y = vem de trás (para o jogador no fundo)
+    back.position[2] = 0.6f; // +Z = vem de cima
+    back.position[3] = 0.0f; // direcional
+
+    // Cor levemente fria, intensidade ~60% da key
+    back.diffuse[0] = 0.45f;
+    back.diffuse[1] = 0.50f;
+    back.diffuse[2] = 0.65f;
+    back.specular[0] = 0.20f;
+    back.specular[1] = 0.20f;
+    back.specular[2] = 0.25f;
+    back.ambient[0] = 0.05f;
+    back.ambient[1] = 0.05f;
+    back.ambient[2] = 0.08f;
     lighting_add(back);
 }
 
