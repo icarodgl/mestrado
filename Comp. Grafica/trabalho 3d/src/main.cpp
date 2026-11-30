@@ -17,12 +17,11 @@
 #include "animation.h"
 #include "minimapa.h"
 
-
 Configuracao config;
 int keyStatus[256];
 
-GLint Width = 1200;
-GLint Height = 900;
+GLint Width = 1000;
+GLint Height = 1000;
 
 // Mouse
 static GLdouble s_modelview[16];
@@ -304,7 +303,7 @@ static void desenhaUI2D()
 // ------------------------------------------------------------------
 static void desenhaCena3D()
 {
-    if(debugState)
+    if (debugState)
         lighting_debug_draw();
     personagem.Desenha();
     arena.Desenha();
@@ -333,7 +332,7 @@ void renderScene(void)
     arena.Desenha();
     desenhaTiros();
     desenhaBarris();
-    
+
     // 4) HUD por cima (troca de projeção e volta)
     desenhaUI2D();
     desenhaMinimapa();
@@ -467,21 +466,13 @@ void mouseClick(int button, int state, int x, int y)
     }
 }
 
-void mouseAtivo(int x, int y)
-{
-    if (!mouseBtnDown)
-        return;
-    camera_orbit((float)(x - lastMouseX), (float)(y - lastMouseY));
-    lastMouseX = x;
-    lastMouseY = y;
-    glutPostRedisplay();
-}
-
 // ------------------------------------------------------------------
 // Init
 // ------------------------------------------------------------------
 void init(void)
 {
+    glutSetCursor(GLUT_CURSOR_NONE); // Esconde o cursor
+
     for (int i = 0; i < 256; ++i)
         keyStatus[i] = 0;
 
@@ -504,27 +495,24 @@ void init(void)
 }
 void mousePassivo(int x, int y)
 {
-    // Delta em relação à última posição
-    float dx = (float)(x - lastMouseX);
-    float dy = (float)(y - lastMouseY);
-    lastMouseX = x;
-    lastMouseY = y;
+    int centerX = Width / 2;
+    int centerY = Height / 2;
+    float dx = (float)(x - centerX);
+    float dy = (float)(y - centerY);
 
-    // Só gira a arma se houve movimento real
     if (dx != 0.0f || dy != 0.0f)
     {
         personagem.GirarArmaComMouse(dx, dy);
     }
 
+    // Teleporta o cursor de volta para o centro
+    if (x != centerX || y != centerY)
+    {
+        glutWarpPointer(centerX, centerY);
+    }
     glutPostRedisplay();
 }
-// void mousePassivo(int x, int y)
-// {
-//     gMousePixelX = x;
-//     gMousePixelY = y;
-//     // A mira 3D real virá depois (gluUnProject); por ora só guarda o pixel.
-//     glutPostRedisplay();
-// }
+
 void idle(void)
 {
     GLfloat dt = deltaTime() / 1000.0f;
@@ -565,12 +553,15 @@ void idle(void)
     }
     if (keyStatus['r'])
         resetGame();
+
+
     controlaTiros(dt);
     controlaBarris(dt);
     personagem.SetDirecaoMovimento(dx, dy);
     personagem.AtualizaAnimacaoAnim(dt);
     InimigoCamera = barrilAlvoIdx();
     GLfloat px, py;
+
     switch (camera_get_mode())
     {
     case CAM_ENEMY_VIEW:
@@ -677,9 +668,10 @@ int main(int argc, char *argv[])
     ConfigurarUsandoXML();
 
     glutInit(&argc, argv);
+
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
     glutInitWindowSize(Width, Height);
-    glutInitWindowPosition(150, 50);
+    glutInitWindowPosition(200, 50);
     glutCreateWindow("Jogo 3D");
 
     Assets::Get().Init();
@@ -690,7 +682,7 @@ int main(int argc, char *argv[])
     glutKeyboardUpFunc(keyup);
     glutIdleFunc(idle);
     glutPassiveMotionFunc(mousePassivo);
-    glutMotionFunc(mouseAtivo);
+    glutMotionFunc(mousePassivo);
     glutMouseFunc(mouseClick);
 
     init();

@@ -17,8 +17,8 @@ void Minimapa::Begin(int w, int h)
 
     glMatrixMode(GL_PROJECTION); glPushMatrix();
     glMatrixMode(GL_MODELVIEW);  glPushMatrix();
-    glDisable(GL_DEPTH_TEST);    // opcional: quer ver tudo (nada some)
-    glDisable(GL_LIGHTING);      // se quiser cores planas no mapa
+    glDisable(GL_DEPTH_TEST);    
+    glDisable(GL_LIGHTING);      // mapa com iluminação própria
     glViewport(vpX, vpY, vpW, vpH);
 
     // Projeção ortográfica que cobre EXATAMENTE a arena em X e Y

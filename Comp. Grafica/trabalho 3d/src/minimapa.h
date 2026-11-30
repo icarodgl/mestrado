@@ -7,7 +7,7 @@
 class Minimapa
 {
 private:
-    float arenaLargura = 500.0f;
+    float arenaLargura = 200.0f;
     float arenaAltura  = 150.0f;
     float fracaoLargura = 0.25f;
 
