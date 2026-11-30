@@ -156,7 +156,7 @@ bool Inimigo::GetPoseCano(float &px, float &py, float &pz,
     glScalef(escalaArma, escalaArma, escalaArma);
 
     // se você quiser a "boca do cano" em vez do pivô, avance um pouco:
-    glTranslatef(0.0f, 0.0f, 1.0f);
+    glTranslatef(0.0f, 0.05f, 1.1f);
 
     GLfloat mv[16];
     glGetFloatv(GL_MODELVIEW_MATRIX, mv);

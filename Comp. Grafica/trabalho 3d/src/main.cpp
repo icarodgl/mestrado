@@ -243,7 +243,7 @@ static void controlaBarris(GLfloat dt)
             continue;
 
         barris[i]->setDebug(debugState);
-        barris[i]->AtualizaInimigo(dt, px, py, pz + 60.0f);
+        barris[i]->AtualizaInimigo(dt, px, py, pz + 40.0f);
         criaTiros(barris[i]->Atirar(now, VelocidadeTiro), tirosInimigo);
         barris[i]->Move(dt);
 
