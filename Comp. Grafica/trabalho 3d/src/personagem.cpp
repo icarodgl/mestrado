@@ -328,15 +328,22 @@ void Personagem::Mover(GLfloat dir)
     gY += vy;
     gZ = 0.0;
 
-    SetPosColisor(gX, gY, gZ); // Atualiza o colisor
+    SetPosColisor(gX, gY, gZ); 
 }
 void Personagem::MoverLado(GLfloat dir)
 {
-    if ((gX > larguraArena - raioCabeca and dir > 0) or (gX < -larguraArena + raioCabeca and dir < 0))
-        return;
-    gX += dir * velocidade;
+    GLfloat rad = this->theta * M_PI / 180.0f;
+    GLfloat vx =   cosf(rad)* (dir * velocidade);
+    GLfloat vy = sinf(rad) * (dir * velocidade);
 
-    SetPosColisor(gX, gY, 0.0); // Atualiza o colisor
+    // Limites da arena no eixo X (considerando o raio da cabeça)
+    if ((gX >  (larguraArena - raioCabeca) && dir > 0) ||
+        (gX < -(larguraArena - raioCabeca) && dir < 0))
+        return;
+    gX += vx;
+    gY += vy;
+    gZ = 0.0;
+    SetPosColisor(gX, gY, gZ);
 }
 Tiro *Personagem::Atirar(GLfloat VelocidadeTiro)
 {
