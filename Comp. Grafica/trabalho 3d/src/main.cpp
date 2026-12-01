@@ -38,18 +38,19 @@ static GLdouble previousTime = glutGet(GLUT_ELAPSED_TIME);
 
 bool debugState = false;
 bool pause = false;
+bool resetPendente = false;
 
 Minimapa minimapa;
 Personagem personagem;
 MyGameUI gameUI;
 Arena arena;
 static const int qtTiro = 20;
-static const int qtBarril = 6;
+static const int qtBarril = 12;
 GLfloat velocidadeInimigo = 1;
 GLfloat tempoCriarBarril = 0.0;
 GLfloat tiroPorSegundo = 200.0;
 GLfloat VelocidadeTiro = 200.0;
-int ladoBarril = 100;
+int ladoBarril = 200;
 GLfloat tempoTiro = 0.0;
 Tiro *tiros[qtTiro] = {};
 Tiro *tirosInimigo[qtTiro] = {};
@@ -180,7 +181,6 @@ static void controlaTiros(GLfloat dt)
                     gameUI.Ponto();
                     if (!barris[b]->Valido())
                         gameUI.BarrilDestruido();
-
                 }
             }
             if (tiros[i] && !tiros[i]->IsValido())
@@ -218,21 +218,24 @@ static void controlaBarris(GLfloat dt)
     if (pause)
         return;
     GLfloat now = glutGet(GLUT_ELAPSED_TIME);
-    GLfloat px, py,pz;
-    personagem.getPos(px, py,pz);
+    GLfloat px, py, pz;
+    personagem.getPos(px, py, pz);
 
     if (now > tempoCriarBarril)
     {
         tempoCriarBarril = now + FloatAleatorio(1000.0, 5000.0);
-        GLfloat y = config.arena.altura / 2.0f;
-        Barril *b = new Barril(ladoBarril, y, IntAleatorio(0, 1));
-        b->Configurar(config);
+
         for (int i = 0; i < qtBarril; ++i)
         {
             if (barris[i] == nullptr)
             {
-                ladoBarril *= -1;
+                GLfloat y = config.arena.altura / 2.0f;
+                float v = IntAleatorio(1,4);
+                float x = ladoBarril/v;
+                Barril *b = new Barril(x, y, IntAleatorio(0, 1));
+                b->Configurar(config);
                 barris[i] = b;
+                ladoBarril = -ladoBarril;
                 break;
             }
         }
@@ -334,6 +337,7 @@ void keyPress(unsigned char key, int, int)
     case 'r':
     case 'R':
         keyStatus['r'] = 1;
+        resetPendente = true;
         break;
     case 'a':
     case 'A':
@@ -426,6 +430,7 @@ void keyPress(unsigned char key, int, int)
     case 'F':
         personagem.AlternarLanterna();
         break;
+
     case 27:
         exit(0);
     }
@@ -497,14 +502,14 @@ void mouseAtivo(int x, int y)
     if (dx == 0 && dy == 0)
         return;
 
-    if (mouseBtnDown) {
+    if (mouseBtnDown)
+    {
         // Botão DIREITO: orbita a câmera 3
         camera_orbit((float)dx, (float)dy);
-    } 
+    }
     CameraMode m = camera_get_mode();
     bool permitePitch = (m == CAM_FIRST_PERSON || m == CAM_GUN || m == CAM_THERD_PERSON);
-    personagem.GirarArmaComMouse(dx, dy,permitePitch);
-    
+    personagem.GirarArmaComMouse(dx, dy, permitePitch);
 
     glutPostRedisplay();
 }
@@ -516,11 +521,10 @@ void mousePassivo(int x, int y)
     float dy = (float)(y - centerY);
 
     if (dx != 0.0f || dy != 0.0f)
-{
+    {
         CameraMode m = camera_get_mode();
         bool permitePitch = (m == CAM_FIRST_PERSON || m == CAM_GUN || m == CAM_THERD_PERSON);
-            personagem.GirarArmaComMouse(dx, dy,permitePitch);
-
+        personagem.GirarArmaComMouse(dx, dy, permitePitch);
     }
 
     if (x != centerX || y != centerY)
@@ -532,6 +536,11 @@ void mousePassivo(int x, int y)
 
 void idle(void)
 {
+    if (resetPendente)
+    {
+        resetPendente = false;
+        resetGame();
+    }
     GLfloat dt = deltaTime() / 1000.0f;
     int dx = 0, dy = 0;
     if (keyStatus['a'])
@@ -568,9 +577,6 @@ void idle(void)
             criaTiros(personagem.Atirar(VelocidadeTiro), tiros);
         }
     }
-    if (keyStatus['r'])
-        resetGame();
-
 
     controlaTiros(dt);
     controlaBarris(dt);
@@ -586,16 +592,16 @@ void idle(void)
         {
             float bx, by, bz;
             barris[InimigoCamera]->GetPosition(bx, by, bz);
-            camera_instance().setPosition(bx-60, by-10, bz + 150);
+            camera_instance().setPosition(bx - 60, by - 10, bz + 150);
             float pxp, pyp, pz;
-            personagem.getPos(pxp, pyp,pz);
+            personagem.getPos(pxp, pyp, pz);
             camera_instance().setTarget(pxp, pyp, 100);
         }
         else
         {
 
             // fallback: olha pro personagem com a câmera de cima
-            personagem.getPos(px, py,pz);
+            personagem.getPos(px, py, pz);
             camera_instance().setPosition(px, py - 300.0f, 250.0f);
             camera_instance().setTarget(px, py, pz);
         }
@@ -603,7 +609,7 @@ void idle(void)
 
     case CAM_FIRST_PERSON:
     case CAM_THERD_PERSON:
-        personagem.getPos(px, py,pz);
+        personagem.getPos(px, py, pz);
         camera_set_target(px, py, 5.0f);
         camera_set_direcao(personagem.getAngulo());
         break;
@@ -639,14 +645,14 @@ void idle(void)
         else
         {
             // fallback: 1ª pessoa
-            personagem.getPos(px, py,pz);
+            personagem.getPos(px, py, pz);
             camera_set_target(px, py, pz + 60.0f);
             camera_set_direcao(personagem.getAngulo());
         }
         break;
     }
     default:
-        personagem.getPos(px, py,pz);
+        personagem.getPos(px, py, pz);
         camera_set_target(px, py, pz + 5.0f);
         // camera_set_direcao(personagem.getAngulo());
         break;
@@ -674,7 +680,7 @@ void ConfigurarUsandoXML()
         velocidadeInimigo = config.barril.velocidade;
 
     if (config.arena.largura)
-        ladoBarril = config.arena.largura / 4;
+        ladoBarril = config.arena.largura / 3;
 
     arena.Configurar(config);
     minimapa.Configurar(config);
