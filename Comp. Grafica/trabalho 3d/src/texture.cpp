@@ -96,7 +96,7 @@ GLuint loadBMP(const char *filename)
                  GL_RGB, GL_UNSIGNED_BYTE, rgb);
 
     free(rgb);
-    printf("loadBMP: OK %s -> texId=%u (%dx%d)\n", filename, texId, width, height);
+    // printf("loadBMP: OK %s -> texId=%u (%dx%d)\n", filename, texId, width, height);
     return texId;
 }
 

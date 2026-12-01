@@ -81,7 +81,7 @@ void Camera::setNearFarForMode()
     nearPlane = 0.1;   farPlane = 5000.0;
     break;
     case CAM_THERD_PERSON:
-        nearPlane = 1.0;
+        nearPlane = 200.0;
         farPlane = 5000.0;
         break;
     case CAM_ENEMY_VIEW:

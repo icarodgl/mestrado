@@ -5,10 +5,10 @@
 #include "assets.h"
 
 Inimigo::Inimigo()
-    : ColidivelCilindro(0, 0, 0, 30.0f, 60.0f)
+    : ColidivelCilindro(0, 0, 0, 20.0f, 80.0f)
 {
-    SetOffsetLocal(cx, cy, cz);
-    SetEixoLocal(0, 0, 1);
+    SetOffsetLocal(0, 0, 0);
+    SetEixoLocal(0, 0, 0);
     SetBaseLocal(0, 0, 0);
 }
 
@@ -123,6 +123,7 @@ void Inimigo::Desenha() const
     glPopMatrix();
 
     DesenhaArma();
+    DesenhaDebug();
 }
 
 bool Inimigo::GetPoseCano(float &px, float &py, float &pz,

@@ -57,8 +57,7 @@ GLuint Assets::loadTex(const char *caminho)
     GLuint t = loadBMP(caminho);
     if (t == 0)
         fprintf(stderr, "Assets: FALHA textura '%s'\n", caminho);
-    else
-        printf("Assets: textura OK '%s' texId=%u\n", caminho, t);
+
     return t;
 }
 
