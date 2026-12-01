@@ -12,16 +12,14 @@
 #include "assets.h"
 using namespace std;
 
-
 // Helpers que substituem os antigos garante*
 static const mesh &malhaPersonagemRef() { return Assets::Get().MalhaPersonagem(); }
-static const mesh &malhaArmaRef()       { return Assets::Get().MalhaArma(); }
-static GLuint      texturaArmaId()      { return Assets::Get().TexArma(); }
-static GLuint      texturaPersonagemId()      { return Assets::Get().TexPersonagem(); }
-static float       malhaEscalaVal()     { return Assets::Get().EscalaPersonagem(); }
-static float       malhaMinYVal()       { return Assets::Get().MinYPersonagem(); }
-static float       escalaArmaVal()      { return Assets::Get().EscalaArma(); }
-
+static const mesh &malhaArmaRef() { return Assets::Get().MalhaArma(); }
+static GLuint texturaArmaId() { return Assets::Get().TexArma(); }
+static GLuint texturaPersonagemId() { return Assets::Get().TexPersonagem(); }
+static float malhaEscalaVal() { return Assets::Get().EscalaPersonagem(); }
+static float malhaMinYVal() { return Assets::Get().MinYPersonagem(); }
+static float escalaArmaVal() { return Assets::Get().EscalaArma(); }
 
 void Personagem::AtualizaLanterna()
 {
@@ -30,25 +28,26 @@ void Personagem::AtualizaLanterna()
         return;
 
     // ---------- 1) Descobre a malha ativa (igual ao Atirar/DesenhaArma) ----------
-    const mesh *malhaAtiva = nullptr;
+    const Animation *animAtiva = nullptr;
     switch (direcaoAtual)
     {
     case DIR_FRENTE:
-        malhaAtiva = animAndandoFrente.getCurrentMesh();
+        animAtiva = animAndandoFrente;
         break;
     case DIR_TRAS:
-        malhaAtiva = animAndandoTras.getCurrentMesh();
+        animAtiva = animAndandoTras;
         break;
     case DIR_ESQ:
-        malhaAtiva = animAndandoEsq.getCurrentMesh();
+        animAtiva = animAndandoEsq;
         break;
     case DIR_DIR:
-        malhaAtiva = animAndandoDir.getCurrentMesh();
+        animAtiva = animAndandoDir;
         break;
     default:
-        malhaAtiva = animParado.getCurrentMesh();
+        animAtiva = animParado;
         break;
     }
+    const mesh *malhaAtiva = animAtiva ? animAtiva->getCurrentMesh() : nullptr;
     if (!malhaAtiva || malhaAtiva->vertsPos.size() < 196)
         return;
 
@@ -132,33 +131,34 @@ void Personagem::AtualizaLanterna()
     }
 }
 
-
 void Personagem::DesenhaArma()
 {
     const mesh &m = malhaArmaRef();
-    if (m.vertsPos.empty()) return;
+    if (m.vertsPos.empty())
+        return;
 
     // ---- Malha ativa da animação ----
-    const mesh *malhaAtiva = nullptr;
+    const Animation *animAtiva = nullptr;
     switch (direcaoAtual)
     {
     case DIR_FRENTE:
-        malhaAtiva = animAndandoFrente.getCurrentMesh();
+        animAtiva = animAndandoFrente;
         break;
     case DIR_TRAS:
-        malhaAtiva = animAndandoTras.getCurrentMesh();
+        animAtiva = animAndandoTras;
         break;
     case DIR_ESQ:
-        malhaAtiva = animAndandoEsq.getCurrentMesh();
+        animAtiva = animAndandoEsq;
         break;
     case DIR_DIR:
-        malhaAtiva = animAndandoDir.getCurrentMesh();
+        animAtiva = animAndandoDir;
         break;
     default:
-        malhaAtiva = animParado.getCurrentMesh();
+        animAtiva = animParado;
         break;
     }
-    if (!malhaAtiva || malhaAtiva->vertsPos.size() < 100)
+    const mesh *malhaAtiva = animAtiva ? animAtiva->getCurrentMesh() : nullptr;
+    if (!malhaAtiva || malhaAtiva->vertsPos.size() < 196)
         return;
 
     // ---- Vértice 100 = posição da mão (1-based no .obj) ----
@@ -186,87 +186,66 @@ void Personagem::DesenhaArma()
     glTranslatef(0.0f, 0.0f, 0.0f); // põe o cabo (minY) na mão
     glScalef(escalaArmaVal(), escalaArmaVal(), escalaArmaVal());
 
-        Material matArma;
-        matArma.ambient[0]    = matArma.ambient[1]    = matArma.ambient[2]    = 0.2f;
-        matArma.diffuse[0]    = matArma.diffuse[1]    = matArma.diffuse[2]    = 1.0f;
-        matArma.specular[0]   = matArma.specular[1]   = matArma.specular[2]   = 1.0f;
-        matArma.specular[3]   = 1.0f;
-        matArma.shininess     = 120.0f;
+    Material matArma;
+    matArma.ambient[0] = matArma.ambient[1] = matArma.ambient[2] = 0.2f;
+    matArma.diffuse[0] = matArma.diffuse[1] = matArma.diffuse[2] = 1.0f;
+    matArma.specular[0] = matArma.specular[1] = matArma.specular[2] = 1.0f;
+    matArma.specular[3] = 1.0f;
+    matArma.shininess = 120.0f;
 
-    m.draw(texturaArmaId(),matArma);
+    m.draw(texturaArmaId(), matArma);
     glPopMatrix();
 }
 
 void Personagem::GaranteAnimacao()
 {
-    if (animCarregada)
+    if (animParado)
         return;
 
-    animParado.load("assets/mirando.obj", 0, 0);
-    animParado.setFPS(1.0f);
-    animParado.setLoop(true);
-
-    animAndandoFrente.load("assets/andando_frente/passo%d.obj", 1, 24);
-    animAndandoFrente.setFPS(24.0f);
-    animAndandoFrente.setLoop(true);
-
-    animAndandoTras.load("assets/andando_tras/passo%d.obj", 1, 11);
-    animAndandoTras.setFPS(12.0f);
-    animAndandoTras.setLoop(true);
-
-    animAndandoEsq.load("assets/andando_esq/passo%d.obj", 1, 5);
-    animAndandoEsq.setFPS(12.0f);
-    animAndandoEsq.setLoop(true);
-
-    animAndandoDir.load("assets/andando_dir/passo%d.obj", 1, 5);
-    animAndandoDir.setFPS(12.0f);
-    animAndandoDir.setLoop(true);
-
-    animCarregada = true;
+    Assets &A = Assets::Get();
+    animParado = A.AnimParado();
+    animAndandoFrente = A.AnimAndandoFrente();
+    animAndandoTras = A.AnimAndandoTras();
+    animAndandoEsq = A.AnimAndandoEsq();
+    animAndandoDir = A.AnimAndandoDir();
 }
 void Personagem::AtualizaAnimacaoAnim(float dt)
 {
-    if (!animCarregada)
+    if (!animParado)
         return;
 
-    // Atualiza todas as animações ativas (só a "atual" precisa de dt,
-    // mas resetar as outras evita saltos ao trocar de direção)
     switch (direcaoAtual)
     {
     case DIR_FRENTE:
-        animAndandoFrente.update(dt);
+        animAndandoFrente->update(dt);
         break;
     case DIR_TRAS:
-        animAndandoTras.update(dt);
+        animAndandoTras->update(dt);
         break;
     case DIR_ESQ:
-        animAndandoEsq.update(dt);
+        animAndandoEsq->update(dt);
         break;
     case DIR_DIR:
-        animAndandoDir.update(dt);
+        animAndandoDir->update(dt);
         break;
     case DIR_NENHUMA:
     default:
-        animParado.update(dt);
-        // reseta as outras para começarem do frame 0 ao retomar
-        animAndandoFrente.reset();
-        animAndandoTras.reset();
-        animAndandoEsq.reset();
-        animAndandoDir.reset();
+        animParado->update(dt);
+        animAndandoFrente->reset();
+        animAndandoTras->reset();
+        animAndandoEsq->reset();
+        animAndandoDir->reset();
         break;
     }
 
     emMovimento = (direcaoAtual != DIR_NENHUMA);
-
-    // guarda posição para o próximo frame (não mais usado para decidir animação)
     ultimoX = gX;
     ultimoY = gY;
 }
 void Personagem::DesenhaPersonagem(GLfloat x, GLfloat y)
 {
 
-    // Verifica se há animação carregada
-    if (animParado.empty() && animAndandoFrente.empty())
+    if (!animParado || animParado->empty())
         return;
 
     glPushMatrix();
@@ -279,26 +258,23 @@ void Personagem::DesenhaPersonagem(GLfloat x, GLfloat y)
     switch (direcaoAtual)
     {
     case DIR_FRENTE:
-        animAndandoFrente.draw(texturaPersonagemId());
+        animAndandoFrente->draw(texturaPersonagemId());
         break;
     case DIR_TRAS:
-        animAndandoTras.draw(texturaPersonagemId());
+        animAndandoTras->draw(texturaPersonagemId());
         break;
     case DIR_ESQ:
-        animAndandoEsq.draw(texturaPersonagemId());
+        animAndandoEsq->draw(texturaPersonagemId());
         break;
     case DIR_DIR:
-        animAndandoDir.draw(texturaPersonagemId());
+        animAndandoDir->draw(texturaPersonagemId());
         break;
-    case DIR_NENHUMA:
     default:
-        animParado.draw(texturaPersonagemId());
+        animParado->draw(texturaPersonagemId());
         break;
     }
 
     glPopMatrix();
-
-    // SetPosColisor(gX, gY, 0.0);
 }
 void Personagem::GirarArma(int x, int y)
 {
@@ -329,16 +305,16 @@ void Personagem::Mover(GLfloat dir)
     gY += vy;
     gZ = 0.0;
 
-    SetPosColisor(gX, gY, gZ); 
+    SetPosColisor(gX, gY, gZ);
 }
 void Personagem::MoverLado(GLfloat dir)
 {
     GLfloat rad = this->theta * M_PI / 180.0f;
-    GLfloat vx =   cosf(rad)* (dir * velocidade);
+    GLfloat vx = cosf(rad) * (dir * velocidade);
     GLfloat vy = sinf(rad) * (dir * velocidade);
 
     // Limites da arena no eixo X (considerando o raio da cabeça)
-    if ((gX >  (larguraArena - raioCabeca) && dir > 0) ||
+    if ((gX > (larguraArena - raioCabeca) && dir > 0) ||
         (gX < -(larguraArena - raioCabeca) && dir < 0))
         return;
     gX += vx;
@@ -354,25 +330,27 @@ Tiro *Personagem::Atirar(GLfloat VelocidadeTiro)
         return new Tiro(gX, gY, zFallback, 0, 1, 0, VelocidadeTiro);
 
     // malha ativa (igual ao DesenhaArma)
-    const mesh *malhaAtiva = nullptr;
+    const Animation *animAtiva = nullptr;
     switch (direcaoAtual)
     {
     case DIR_FRENTE:
-        malhaAtiva = animAndandoFrente.getCurrentMesh();
+        animAtiva = animAndandoFrente;
         break;
     case DIR_TRAS:
-        malhaAtiva = animAndandoTras.getCurrentMesh();
+        animAtiva = animAndandoTras;
         break;
     case DIR_ESQ:
-        malhaAtiva = animAndandoEsq.getCurrentMesh();
+        animAtiva = animAndandoEsq;
         break;
     case DIR_DIR:
-        malhaAtiva = animAndandoDir.getCurrentMesh();
+        animAtiva = animAndandoDir;
         break;
     default:
-        malhaAtiva = animParado.getCurrentMesh();
+        animAtiva = animParado;
         break;
     }
+
+    const mesh *malhaAtiva = animAtiva ? animAtiva->getCurrentMesh() : nullptr;
     if (!malhaAtiva || malhaAtiva->vertsPos.size() < 196)
         return new Tiro(gX, gY, zFallback, 0, 1, 0, VelocidadeTiro);
 
@@ -429,7 +407,6 @@ Tiro *Personagem::Atirar(GLfloat VelocidadeTiro)
 
     return new Tiro(sX, sY, sZ, dx, dy, dz, VelocidadeTiro);
 }
-
 
 GLfloat Personagem::CalculaBalancoPasso(GLfloat amplitude) const
 {
@@ -488,25 +465,27 @@ bool Personagem::GetPoseCano(float &px, float &py, float &pz,
     if (malhaArmaRef().vertsPos.empty())
         return false;
 
-    const mesh *malhaAtiva = nullptr;
+    const Animation *animAtiva = nullptr;
     switch (direcaoAtual)
     {
     case DIR_FRENTE:
-        malhaAtiva = animAndandoFrente.getCurrentMesh();
+        animAtiva = animAndandoFrente;
         break;
     case DIR_TRAS:
-        malhaAtiva = animAndandoTras.getCurrentMesh();
+        animAtiva = animAndandoTras;
         break;
     case DIR_ESQ:
-        malhaAtiva = animAndandoEsq.getCurrentMesh();
+        animAtiva = animAndandoEsq;
         break;
     case DIR_DIR:
-        malhaAtiva = animAndandoDir.getCurrentMesh();
+        animAtiva = animAndandoDir;
         break;
     default:
-        malhaAtiva = animParado.getCurrentMesh();
+        animAtiva = animParado;
         break;
     }
+
+    const mesh *malhaAtiva = animAtiva ? animAtiva->getCurrentMesh() : nullptr;
     if (!malhaAtiva || malhaAtiva->vertsPos.size() < 196)
         return false;
 

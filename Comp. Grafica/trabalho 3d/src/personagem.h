@@ -31,12 +31,12 @@ class Personagem : public ColidivelCilindro
     int larguraArena = 200;
     int alturaArena = 150;
     int CorrecaoArenaY = 200;
-    // 3d
-    Animation animAndandoFrente;
-    Animation animAndandoTras;
-    Animation animAndandoEsq;
-    Animation animAndandoDir;
-    Animation animParado;
+    
+    Animation *animAndandoFrente = nullptr;
+    Animation *animAndandoTras   = nullptr;
+    Animation *animAndandoEsq    = nullptr;
+    Animation *animAndandoDir    = nullptr;
+    Animation *animParado        = nullptr;
 
     // sensibilidade da mira
     GLfloat sensibilidadeMouseYaw = 0.15f; // graus por pixel

@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 #include "objloader.h"
+#include "animation.h"
 
 // -----------------------------------------------------------------------------
 // Assets
@@ -36,6 +37,12 @@ public:
     const mesh &MalhaPersonagem() const { return m_malhaPersonagem; }
     const mesh &MalhaArma() const { return m_malhaArma; }
     const std::vector<mesh> &FramesInimigo() const { return m_framesInimigo; }
+    // ---- Getters de animações (ponteiros — não copia) ----
+    Animation *AnimParado()          { return &animParado; }
+    Animation *AnimAndandoFrente()   { return &animAndandoFrente; }
+    Animation *AnimAndandoTras()     { return &animAndandoTras; }
+    Animation *AnimAndandoEsq()      { return &animAndandoEsq; }
+    Animation *AnimAndandoDir()      { return &animAndandoDir; }
 
     // ---- Getters de texturas ----
     GLuint TexBarril() const { return m_texBarril; }
@@ -81,7 +88,12 @@ private:
     std::vector<mesh> m_framesInimigo;
     mesh m_malhaPersonagem;
     mesh m_malhaArma;
-
+    // ---- Animações do jogador ----
+    Animation animAndandoFrente;
+    Animation animAndandoTras;
+    Animation animAndandoEsq;
+    Animation animAndandoDir;
+    Animation animParado;
 
     // ---- Texturas ----
     GLuint m_texBarril = 0;
