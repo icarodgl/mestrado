@@ -294,23 +294,11 @@ static void desenhaUI2D()
     glPopMatrix();
     glMatrixMode(GL_MODELVIEW);
 }
-// ------------------------------------------------------------------
-// Minimapa: renderiza a cena de cima + marcadores coloridos
-// ------------------------------------------------------------------
-static void desenhaCena3D()
-{
-    if (debugState)
-        lighting_debug_draw();
-    personagem.Desenha();
-    arena.Desenha();
-    desenhaTiros();
-    desenhaBarris();
-}
 
 static void desenhaMinimapa()
 {
     minimapa.Begin(Width, Height);
-    desenhaCena3D();
+    minimapa.Desenhar(personagem, barris, qtBarril);
     minimapa.End(Width, Height);
 }
 // ------------------------------------------------------------------

@@ -110,7 +110,7 @@ public:
         theta += dir * velocidade;
         SetRotateColisorZ(theta);
     }
-    void getPos(GLfloat &x, GLfloat &y, GLfloat &z)
+    void getPos(GLfloat &x, GLfloat &y, GLfloat &z) const
     {
         x = gX;
         y = gY;

@@ -61,7 +61,7 @@ public:
     void Atingido();
     Tiro *Atirar(GLfloat tempo, GLfloat velocidadeTiro);
 
-    void GetPosition(GLfloat &x, GLfloat &y, GLfloat &z)
+    void GetPosition(GLfloat &x, GLfloat &y, GLfloat &z) const
     {
         x = cx;
         y = cy;
@@ -89,6 +89,10 @@ public:
             }
         }
         return false;
+    }
+    bool TemInimigoVivo() const
+    {
+        return (inimigo && inimigo->Valido());
     }
 };
 
