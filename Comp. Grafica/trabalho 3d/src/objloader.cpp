@@ -167,7 +167,8 @@ void mesh::draw(GLfloat textura, const Material &mat) const
         {
             for (int j = 0; j < 3; ++j)
             {
-                float v = inverterV ? (1.0f - vertsS[i+j].vTex.v) : vertsS[i+j].vTex.v;
+                // float v = inverterV ? (1.0f - vertsS[i+j].vTex.v) : vertsS[i+j].vTex.v;
+                float v =(1.0f - vertsS[i+j].vTex.v);
                 glTexCoord2f(vertsS[i+j].vTex.u, v);
                 glNormal3f(vertsS[i+j].vNorm.x, vertsS[i+j].vNorm.y, vertsS[i+j].vNorm.z);
                 glVertex3f(vertsS[i+j].vPos.x,  vertsS[i+j].vPos.y,  vertsS[i+j].vPos.z);

@@ -17,6 +17,7 @@ using namespace std;
 static const mesh &malhaPersonagemRef() { return Assets::Get().MalhaPersonagem(); }
 static const mesh &malhaArmaRef()       { return Assets::Get().MalhaArma(); }
 static GLuint      texturaArmaId()      { return Assets::Get().TexArma(); }
+static GLuint      texturaPersonagemId()      { return Assets::Get().TexPersonagem(); }
 static float       malhaEscalaVal()     { return Assets::Get().EscalaPersonagem(); }
 static float       malhaMinYVal()       { return Assets::Get().MinYPersonagem(); }
 static float       escalaArmaVal()      { return Assets::Get().EscalaArma(); }
@@ -205,8 +206,8 @@ void Personagem::GaranteAnimacao()
     animParado.setFPS(1.0f);
     animParado.setLoop(true);
 
-    animAndandoFrente.load("src/assets/andando_frente/passo%d.obj", 1, 11);
-    animAndandoFrente.setFPS(12.0f);
+    animAndandoFrente.load("src/assets/andando_frente/passo%d.obj", 1, 24);
+    animAndandoFrente.setFPS(24.0f);
     animAndandoFrente.setLoop(true);
 
     animAndandoTras.load("src/assets/andando_tras/passo%d.obj", 1, 11);
@@ -278,20 +279,20 @@ void Personagem::DesenhaPersonagem(GLfloat x, GLfloat y)
     switch (direcaoAtual)
     {
     case DIR_FRENTE:
-        animAndandoFrente.draw(0);
+        animAndandoFrente.draw(texturaPersonagemId());
         break;
     case DIR_TRAS:
-        animAndandoTras.draw(0);
+        animAndandoTras.draw(texturaPersonagemId());
         break;
     case DIR_ESQ:
-        animAndandoEsq.draw(0);
+        animAndandoEsq.draw(texturaPersonagemId());
         break;
     case DIR_DIR:
-        animAndandoDir.draw(0);
+        animAndandoDir.draw(texturaPersonagemId());
         break;
     case DIR_NENHUMA:
     default:
-        animParado.draw(0);
+        animParado.draw(texturaPersonagemId());
         break;
     }
 

@@ -45,7 +45,9 @@ public:
     GLuint TexChao() const { return m_texChao; }
     GLuint TexInimigo() const { return m_texInimigo; }
     GLuint TexArma() const { return m_texArma; }
+    GLuint TexPersonagem() const { return m_texPersonagem; }
 
+    
     // Skybox (6 faces + panorama)
     const GLuint *SkyboxFaces() const { return m_texSkybox; }
     const GLuint *SkyboxFacesNoite() const { return m_texSkyboxNoite; }
@@ -77,9 +79,13 @@ private:
     mesh m_malhaCone;
     mesh m_malhaArvore;
     std::vector<mesh> m_framesInimigo;
+    mesh m_malhaPersonagem;
+    mesh m_malhaArma;
+
 
     // ---- Texturas ----
     GLuint m_texBarril = 0;
+    GLuint m_texPersonagem = 0;
     GLuint m_texBala = 0;
     GLuint m_texCone = 0;
     GLuint m_texArvore = 0;
@@ -89,8 +95,6 @@ private:
     GLuint m_texSkybox[6] = {0, 0, 0, 0, 0, 0};
     GLuint m_texSkyboxNoite[6] = {0, 0, 0, 0, 0, 0};
     GLuint m_texSkyboxEsfera = 0;
-mesh m_malhaPersonagem;
-mesh m_malhaArma;
 
 
     // ---- Escalas/offsets calculados no load ----

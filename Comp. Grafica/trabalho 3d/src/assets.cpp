@@ -108,7 +108,8 @@ void Assets::carregaTexturas()
     m_texArvore = loadTex("src/assets/arvore.bmp");
     m_texChao = loadTex("src/assets/piso2.bmp");
     m_texInimigo = loadTex("src/assets/inimigo/inimigo.bmp");
-    m_texArma = loadTex("src/assets/arma.bmp"); // opcional
+    m_texArma = loadTex("src/assets/arma.bmp");
+    m_texPersonagem = loadTex("src/assets/character.bmp");
 
     const char *nomes[6] = {
         "src/assets/skybox/right.bmp",
