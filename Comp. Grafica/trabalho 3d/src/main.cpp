@@ -51,7 +51,6 @@ GLfloat velocidadeInimigo = 1;
 GLfloat tempoCriarBarril = 0.0;
 GLfloat tiroPorSegundo = 200.0;
 GLfloat VelocidadeTiro = 200.0;
-int ladoBarril = 200;
 GLfloat tempoTiro = 0.0;
 Tiro *tiros[qtTiro] = {};
 Tiro *tirosInimigo[qtTiro] = {};
@@ -231,12 +230,12 @@ static void controlaBarris(GLfloat dt)
             if (barris[i] == nullptr)
             {
                 GLfloat y = config.arena.altura / 2.0f;
-                float v = IntAleatorio(1,4);
-                float x = ladoBarril/v;
+                float margem = 200.0f;
+                float x = FloatAleatorio(-config.arena.largura * 0.5f + margem,
+                                        config.arena.largura * 0.5f - margem);
                 Barril *b = new Barril(x, y, IntAleatorio(0, 1));
                 b->Configurar(config);
                 barris[i] = b;
-                ladoBarril = -ladoBarril;
                 break;
             }
         }
@@ -706,9 +705,6 @@ void ConfigurarUsandoXML()
         VelocidadeTiro = config.tiro.velocidade;
     if (config.barril.velocidade)
         velocidadeInimigo = config.barril.velocidade;
-
-    if (config.arena.largura)
-        ladoBarril = config.arena.largura / 3;
 
     arena.Configurar(config);
     minimapa.Configurar(config);
