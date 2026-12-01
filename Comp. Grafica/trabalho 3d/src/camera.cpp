@@ -80,12 +80,15 @@ void Camera::setNearFarForMode()
     case CAM_GUN:
     nearPlane = 0.1;   farPlane = 5000.0;
     break;
+    case CAM_ARENA_BASE:
+        nearPlane = 700.0;
+        farPlane = 5000.0;
+        break;
     case CAM_THERD_PERSON:
-        nearPlane = 200.0;
+        nearPlane = 100.0;
         farPlane = 5000.0;
         break;
     case CAM_ENEMY_VIEW:
-    case CAM_ARENA_BASE:
     case CAM_TOP_DOWN:
     case CAM_ORBIT:
     default:
@@ -185,7 +188,7 @@ void Camera::computePose(Vec3 &eye, Vec3 &look, Vec3 &upv) const
         break;
 
     case CAM_ARENA_BASE:
-        eye = {target.x, -900, baseHeight + 100.0f};
+        eye = {target.x, target.y-800, 200};
         look = {target.x, 300.0f, baseHeight};
         upv = {0, 0, 1};
         break;
@@ -193,7 +196,7 @@ void Camera::computePose(Vec3 &eye, Vec3 &look, Vec3 &upv) const
     case CAM_ORBIT:
     default:
         eye = {target.x,
-               target.y + 300,
+               target.y,
                target.z + 1000};
         look = {target.x, target.y + 300, target.z};
         upv = {0, 1, 0};

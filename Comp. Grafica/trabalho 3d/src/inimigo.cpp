@@ -44,12 +44,12 @@ void Inimigo::SetArmaLook(const float alvo[3])
     // ---- Yaw: rotação no plano XY do MUNDO ----
     // A arma "para" no plano horizontal é a projeção de (dx, dy)
     armaAngulo = atan2f(dy, dx) * 180.0f / M_PI;
-    armaAngulo+=90;
-
-    if (armaAngulo > 60.0f)
-        armaAngulo = 60.0f;
-    if (armaAngulo < -60.0f)
-        armaAngulo = -60.0f;
+    armaAngulo+=90; // acertinho leve.
+    float maxAng = 60.0;
+    if (armaAngulo > maxAng)
+        armaAngulo = maxAng;
+    if (armaAngulo < -maxAng)
+        armaAngulo = -maxAng;
 
 
     // ---- Pitch: inclinação vertical ----
@@ -58,10 +58,10 @@ void Inimigo::SetArmaLook(const float alvo[3])
     armaPitch = atan2f(dz, distXY) * 180.0f / M_PI;
 
     // Clamps de segurança (mesma faixa do Personagem: -60/+60)
-    if (armaPitch > 60.0f)
-        armaPitch = 60.0f;
-    if (armaPitch < -60.0f)
-        armaPitch = -60.0f;
+    if (armaPitch > maxAng)
+        armaPitch = maxAng;
+    if (armaPitch < -maxAng)
+        armaPitch = -maxAng;
 }
 void Inimigo::DesenhaArma() const
 {

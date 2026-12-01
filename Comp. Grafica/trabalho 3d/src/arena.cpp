@@ -229,17 +229,18 @@ void Arena::Desenha() const
 
     if (texChao)
     {
+        float texSize = w/200;
         texture_enable();
         glBindTexture(GL_TEXTURE_2D, texChao);
         glBegin(GL_QUADS);
         glNormal3f(0, 0, 1);
         glTexCoord2f(0.0f, 0.0f);
         glVertex3f(-w, -d, 0);
-        glTexCoord2f(5.0f, 0.0f);
+        glTexCoord2f(texSize, 0.0f);
         glVertex3f(w, -d, 0);
-        glTexCoord2f(5.0f, 5.0f);
+        glTexCoord2f(texSize, texSize);
         glVertex3f(w, d, 0);
-        glTexCoord2f(0.0f, 5.0f);
+        glTexCoord2f(0.0f, texSize);
         glVertex3f(-w, d, 0);
         glEnd();
         texture_disable();

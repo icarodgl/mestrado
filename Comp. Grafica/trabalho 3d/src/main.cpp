@@ -502,7 +502,6 @@ void init(void)
     glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
     // glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
     glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST); // corrige distorção em 3D
-                                                       // ---- Estado de textura ----
     glDisable(GL_CULL_FACE);
     camera_init();
     camera_oponente_init();
@@ -528,10 +527,12 @@ void mouseAtivo(int x, int y)
     {
         // Botão DIREITO: orbita a câmera 3
         camera_orbit((float)dx, (float)dy);
-    }
-    CameraMode m = camera_get_mode();
+    }else{
+            CameraMode m = camera_get_mode();
     bool permitePitch = (m == CAM_FIRST_PERSON || m == CAM_GUN || m == CAM_THERD_PERSON);
     personagem.GirarArmaComMouse(dx, dy, permitePitch);
+    }
+
 
     glutPostRedisplay();
 }
@@ -635,26 +636,6 @@ void idle(void)
     cameraOponente();
     switch (camera_get_mode())
     {
-    // case CAM_ENEMY_VIEW:
-    //     if (InimigoCamera >= 0 && barris[InimigoCamera])
-    //     {
-    //         float bx, by, bz;
-    //         barris[InimigoCamera]->GetPosition(bx, by, bz);
-    //         camera_instance().setPosition(bx - 60, by - 10, bz + 150);
-    //         float pxp, pyp, pz;
-    //         personagem.getPos(pxp, pyp, pz);
-    //         camera_instance().setTarget(pxp, pyp, 100);
-    //     }
-    //     else
-    //     {
-
-    //         // fallback: olha pro personagem com a câmera de cima
-    //         personagem.getPos(px, py, pz);
-    //         camera_instance().setPosition(px, py - 300.0f, 250.0f);
-    //         camera_instance().setTarget(px, py, pz);
-    //     }
-    //     break;
-
     case CAM_FIRST_PERSON:
     case CAM_THERD_PERSON:
         personagem.getPos(px, py, pz);
@@ -688,7 +669,6 @@ void idle(void)
 
             camera_instance().setPosition(ex, ey, ez);
             camera_instance().setTarget(cx, cy, cz); // mira exatamente na boca do cano
-            // ou: setTarget(ex + dx, ey + dy, ez + dz) para olhar na direção do tiro
         }
         else
         {
@@ -702,7 +682,7 @@ void idle(void)
     default:
         personagem.getPos(px, py, pz);
         camera_set_target(px, py, pz + 5.0f);
-        // camera_set_direcao(personagem.getAngulo());
+
         break;
     }
 
