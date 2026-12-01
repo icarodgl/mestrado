@@ -18,6 +18,8 @@ private:
     float maxDistBarril = 2000;
 
     const mesh *malhaBarril = nullptr;
+    float barrilAltura = 48;
+    float barrilLagura = 140;
     float escalaMalha;
     float minYMalha;
     GLuint texturaBarril = 0;
@@ -29,8 +31,6 @@ private:
 
 public:
     ~Barril();
-
-    // _temInimigo: shadowing corrigido
     Barril(GLfloat _x, GLfloat _y, bool _temInimigo)
         : ColidivelCilindro(_x, _y, 0, 50.0f, 140.0f)
     {
@@ -47,7 +47,6 @@ public:
         malhaBarril = &A.MalhaBarril();
         texturaBarril = A.TexBarril();
         escalaMalha = A.EscalaBarril();
-        // minYMalha       = A.MinYBarril();
 
         SetOffsetLocal(0.0f, 0.0f, -140.0f);
         SetBaseLocal(0, 0, 0);

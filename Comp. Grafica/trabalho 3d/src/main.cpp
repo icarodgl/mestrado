@@ -31,8 +31,8 @@ static GLint s_viewport[4];
 
 int gMousePixelX = 0, gMousePixelY = 0;
 GLfloat gMouseWorldX = 0.0f, gMouseWorldY = 0.0f;
-bool mousePressionado = false;
-int mouseBtnDown = 0;
+int mouseDirPressionado = 0;
+int mouseEscPressionado = 0;
 int lastMouseX = 0, lastMouseY = 0;
 
 static GLdouble previousTime = glutGet(GLUT_ELAPSED_TIME);
@@ -232,7 +232,7 @@ static void controlaBarris(GLfloat dt)
                 GLfloat y = config.arena.altura / 2.0f;
                 float margem = 200.0f;
                 float x = FloatAleatorio(-config.arena.largura * 0.5f + margem,
-                                        config.arena.largura * 0.5f - margem);
+                                         config.arena.largura * 0.5f - margem);
                 Barril *b = new Barril(x, y, IntAleatorio(0, 1));
                 b->Configurar(config);
                 barris[i] = b;
@@ -331,15 +331,15 @@ void renderScene(void)
     desenhaUI2D(Width, Height - ALTURA_VISAO_OPONENTE);
     desenhaMinimapa(Width, Height - ALTURA_VISAO_OPONENTE);
 
-        // ---------- VISÃO DO OPONENTE (topo, 500x200) ----------
+    // ---------- VISÃO DO OPONENTE (topo, 500x200) ----------
     glViewport(0, Height - ALTURA_VISAO_OPONENTE,
                Width, ALTURA_VISAO_OPONENTE);
     glClear(GL_DEPTH_BUFFER_BIT);
 
     camera_oponente_set_viewport(0, Height - ALTURA_VISAO_OPONENTE,
                                  Width, ALTURA_VISAO_OPONENTE);
-    lighting_apply();              // de novo, na MODELVIEW do oponente
-    desenhaCena3D();               // cena vista pelos olhos do oponente
+    lighting_apply(); // de novo, na MODELVIEW do oponente
+    desenhaCena3D();  // cena vista pelos olhos do oponente
 
     // ---------- Restaura ----------
     glViewport(0, 0, Width, Height);
@@ -468,20 +468,22 @@ void mouseClick(int button, int state, int x, int y)
     if (button == GLUT_LEFT_BUTTON)
     {
         if (state == GLUT_DOWN)
-            mousePressionado = true;
+            mouseDirPressionado = 1;
+        lastMouseX = x;
+        lastMouseY = y;
         if (state == GLUT_UP)
-            mousePressionado = false;
+            mouseDirPressionado = 0;
     }
     if (button == GLUT_RIGHT_BUTTON)
     {
         if (state == GLUT_DOWN)
         {
-            mouseBtnDown = 1;
+            mouseEscPressionado = 1;
             lastMouseX = x;
             lastMouseY = y;
         }
         if (state == GLUT_UP)
-            mouseBtnDown = 0;
+            mouseEscPressionado = 0;
     }
 }
 
@@ -514,31 +516,36 @@ void init(void)
 }
 void mouseAtivo(int x, int y)
 {
-    int dx = x - lastMouseX;
-    int dy = y - lastMouseY;
-    lastMouseX = x;
-    lastMouseY = y;
+
+    int centerX = Width / 2;
+    int centerY = (Height - ALTURA_VISAO_OPONENTE) / 2;
+    float dx = (float)(x - centerX);
+    float dy = (float)(y - centerY);
 
     if (dx == 0 && dy == 0)
         return;
 
-    if (mouseBtnDown)
+    if (mouseEscPressionado)
     {
         // Botão DIREITO: orbita a câmera 3
         camera_orbit((float)dx, (float)dy);
-    }else{
-            CameraMode m = camera_get_mode();
-    bool permitePitch = (m == CAM_FIRST_PERSON || m == CAM_GUN || m == CAM_THERD_PERSON);
-    personagem.GirarArmaComMouse(dx, dy, permitePitch);
     }
-
-
+    if (mouseDirPressionado)
+    {
+        CameraMode m = camera_get_mode();
+        bool permitePitch = (m == CAM_FIRST_PERSON || m == CAM_GUN || m == CAM_THERD_PERSON);
+        personagem.GirarArmaComMouse(dx, dy, permitePitch);
+    }
+    if (x != centerX || y != centerY)
+    {
+        glutWarpPointer(centerX, centerY);
+    }
     glutPostRedisplay();
 }
 void mousePassivo(int x, int y)
 {
     int centerX = Width / 2;
-    int centerY = (Height - ALTURA_VISAO_OPONENTE)  / 2;
+    int centerY = (Height - ALTURA_VISAO_OPONENTE) / 2;
     float dx = (float)(x - centerX);
     float dy = (float)(y - centerY);
 
@@ -556,30 +563,34 @@ void mousePassivo(int x, int y)
     glutPostRedisplay();
 }
 
-void cameraOponente(){
-int idx = barrilAlvoIdx();
-float px, py, pz;
-personagem.getPos(px, py, pz);
-if (idx >= 0 && barris[idx])
+void cameraOponente()
 {
-    float bx, by, bz;
-    barris[idx]->GetPosition(bx, by, bz);
-    if (barris[idx]->TemInimigoVivo())
-        camera_oponente_instance().setPosition(bx-75, by-15, bz + 140.0f);
-    else
-        camera_oponente_instance().setPosition(bx-75, by, bz + 70.0f);
+    int idx = barrilAlvoIdx();
+    float px, py, pz;
+    personagem.getPos(px, py, pz);
+    if (idx >= 0 && barris[idx])
+    {
+        float bx, by, bz;
+        barris[idx]->GetPosition(bx, by, bz);
+        if (barris[idx]->TemInimigoVivo())
+            camera_oponente_instance().setPosition(bx - 75, by - 15, bz + 140.0f);
+        else
+            camera_oponente_instance().setPosition(bx - 75, by, bz + 70.0f);
 
-    if (by < py){
-        py = -1000;
+        if (by < py)
+        {
+            py = -2000;
+            px = bx;
+            pz = 200;
+        }
+        camera_oponente_instance().setTarget(px, py, pz + 40.0f);
+        camera_oponente_instance().setUp({0.0f, 0.0f, 1.0f});
     }
-    camera_oponente_instance().setTarget(px, py, pz + 40.0f);
-    camera_oponente_instance().setUp({0.0f, 0.0f, 1.0f});
-}
-else
-{
-    camera_oponente_instance().setPosition(0, 300, 300);
-    camera_oponente_instance().setTarget(px, py, pz + 40.0f);
-}
+    else
+    {
+        camera_oponente_instance().setPosition(0, 300, 300);
+        camera_oponente_instance().setTarget(px, py, pz + 40.0f);
+    }
 }
 
 void idle(void)
@@ -616,7 +627,7 @@ void idle(void)
         dx -= 1;
     }
 
-    if (keyStatus[' '] || mousePressionado)
+    if (keyStatus[' '] || mouseDirPressionado)
     {
         GLdouble now = glutGet(GLUT_ELAPSED_TIME);
         if (now > tempoTiro + tiroPorSegundo)
@@ -673,7 +684,7 @@ void idle(void)
         {
             // fallback: 1ª pessoa
             personagem.getPos(px, py, pz);
-            camera_set_target(px, py, pz + 60.0f);
+            camera_set_target(px, py, pz + config.jogador.raioCabeca);
             camera_set_direcao(personagem.getAngulo());
         }
         break;

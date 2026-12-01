@@ -152,7 +152,7 @@ void Camera::computePose(Vec3 &eye, Vec3 &look, Vec3 &upv) const
         eye.y = target.y + horiz * sinf(radXZ);
         eye.z = target.z + vert;
 
-        look = {target.x, target.y, target.z + 40.0f};  // centro do jogador
+        look = {target.x, target.y, target.z};  // centro do jogador
         upv  = {0, 0, 1};
         break;
     }

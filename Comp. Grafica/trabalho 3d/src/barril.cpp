@@ -19,6 +19,13 @@ void Barril::Configurar(Configuracao conf)
         velocidade = conf.barril.velocidade;
     maxDistBarril = conf.arena.altura;
 
+    barrilAltura = conf.barril.altura;
+    barrilLagura= conf.barril.largura;
+    float a = escalaMalha*(barrilLagura*1.8)/100;
+    setAlturaColisor(a);
+    setRaioColisor(5+escalaMalha*(barrilAltura)/100);
+    SetOffsetLocal(0.0f, 0.0f, -a);
+        SetBaseLocal(0, 0, 0);
     if (temInimigo)
     {
         if (!inimigo)
@@ -48,7 +55,7 @@ void Barril::Desenha()
         glTranslatef(cx, cy, cz);
         glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
         glRotatef(-anguloRotacao, 0.0f, 1.0f, 0.0f);
-        glScalef(escalaMalha, escalaMalha, escalaMalha);
+        glScalef(escalaMalha*(barrilAltura/100), escalaMalha*(barrilAltura/100), escalaMalha*(barrilAltura/100));
 
         // Material customizado — só do barril
         Material matBarril;

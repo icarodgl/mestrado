@@ -112,7 +112,7 @@ private:
     // ---- Escalas/offsets calculados no load ----
     float m_escalaBala = 1.0f;
     float m_minYBala = 0.0f;
-    float m_escalaBarril = 48.0f;
+    float m_escalaBarril = 50.0f;
     float m_minYBarril = 100.0f;
     float m_minYCone = 0.0f;
     float m_minYArvore = 0.0f;

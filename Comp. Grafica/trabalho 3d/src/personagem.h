@@ -31,19 +31,19 @@ class Personagem : public ColidivelCilindro
     int larguraArena = 200;
     int alturaArena = 150;
     int CorrecaoArenaY = 200;
-    
+
     Animation *animAndandoFrente = nullptr;
-    Animation *animAndandoTras   = nullptr;
-    Animation *animAndandoEsq    = nullptr;
-    Animation *animAndandoDir    = nullptr;
-    Animation *animParado        = nullptr;
+    Animation *animAndandoTras = nullptr;
+    Animation *animAndandoEsq = nullptr;
+    Animation *animAndandoDir = nullptr;
+    Animation *animParado = nullptr;
 
     // sensibilidade da mira
-    GLfloat sensibilidadeMouseYaw = 0.15f; // graus por pixel
+    GLfloat sensibilidadeMouseYaw = 0.10f;
     GLfloat sensibilidadeMousePitch = 0.10f;
     // limites do pitch
     GLfloat thetaArma = 0;
-    GLfloat thetaArmaPitch = 0.0f; // pitch da arma (graus, -90..+90)
+    GLfloat thetaArmaPitch = 30.0f;
     GLfloat pitchMin = -60.0f;
     GLfloat pitchMax = 60.0f;
     static const int PONTO_MAO = 1234;
@@ -82,7 +82,7 @@ private:
         GLdouble upx, GLdouble upy, GLdouble upz);
 
 public:
-    Personagem() : ColidivelCilindro(0, -180, 0, 20, 80)
+    Personagem() : ColidivelCilindro(0, -180, 0, 0.5, 2)
     {
         SetOffsetLocal(0.0f, 0.0f, 0.0f);
         SetEixoLocal(0, 0, 1);
@@ -94,21 +94,41 @@ public:
     void Configurar(Configuracao conf)
     {
         raioCabeca = conf.jogador.raioCabeca;
+        setRaioColisor(raioCabeca/2);
+        setAlturaColisor(raioCabeca*1.6);
         velocidade = conf.jogador.velocidade;
         vida = conf.jogador.vida;
         alturaArena = conf.arena.altura;
         larguraArena = conf.arena.largura;
         GaranteAnimacao();
+        ResetarMiraArma(); 
     }
 
     void Desenha();
-    void GirarArma(int x, int y);
     void Mover(GLfloat dir);
     void MoverLado(GLfloat dir);
     void Girar(GLfloat dir)
     {
         theta += dir * velocidade;
+        sumThetaArma(dir);
         SetRotateColisorZ(theta);
+    }
+
+    void sumThetaArma(float valor)
+    {
+        thetaArma += valor;
+        if (thetaArma > pitchMax)
+            thetaArma = pitchMax;
+        if (thetaArma < pitchMin)
+            thetaArma = pitchMin;
+    }
+    void sumThetaArmaPitch(float valor)
+    {
+        thetaArmaPitch += valor;
+        if (thetaArmaPitch > pitchMax)
+            thetaArmaPitch = pitchMax;
+        if (thetaArmaPitch < pitchMin)
+            thetaArmaPitch = pitchMin;
     }
     void getPos(GLfloat &x, GLfloat &y, GLfloat &z) const
     {
@@ -134,22 +154,12 @@ public:
 
     void GirarArmaComMouse(float dxPixels, float dyPixels, bool permitePitch = true)
     {
-        thetaArma += dxPixels * -sensibilidadeMouseYaw;
+        sumThetaArma(-dxPixels * sensibilidadeMouseYaw);
 
         if (permitePitch)
-        {
-            thetaArmaPitch -= dyPixels * -sensibilidadeMousePitch;
-
-            if (thetaArmaPitch > pitchMax)
-                thetaArmaPitch = pitchMax;
-            if (thetaArmaPitch < pitchMin)
-                thetaArmaPitch = pitchMin;
-        }else thetaArmaPitch = 0;
-
-        if (thetaArma > pitchMax)
-            thetaArma = pitchMax;
-        if (thetaArma < pitchMin)
-            thetaArma = pitchMin;
+            sumThetaArmaPitch(dyPixels * sensibilidadeMousePitch);
+        else
+            thetaArmaPitch = 0;
     }
     void AlternarLanterna() { lanternaAcesa = !lanternaAcesa; }
     bool LanternaAcesa() const { return lanternaAcesa; }

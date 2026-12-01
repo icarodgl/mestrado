@@ -17,7 +17,7 @@ static const mesh &malhaPersonagemRef() { return Assets::Get().MalhaPersonagem()
 static const mesh &malhaArmaRef() { return Assets::Get().MalhaArma(); }
 static GLuint texturaArmaId() { return Assets::Get().TexArma(); }
 static GLuint texturaPersonagemId() { return Assets::Get().TexPersonagem(); }
-static float malhaEscalaVal() { return Assets::Get().EscalaPersonagem(); }
+static float escalaPersonagem() { return Assets::Get().EscalaPersonagem(); }
 static float malhaMinYVal() { return Assets::Get().MinYPersonagem(); }
 static float escalaArmaVal() { return Assets::Get().EscalaArma(); }
 
@@ -172,7 +172,7 @@ void Personagem::DesenhaArma()
     glTranslatef(gX, gY, 0.0f);
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);       // deita Blender Y-up
     glRotatef(theta + 180, 0.0f, 1.0f, 0.0f); // gira com o corpo
-    glScalef(malhaEscalaVal(), malhaEscalaVal(), malhaEscalaVal());
+    glScalef(raioCabeca, raioCabeca, raioCabeca);
     glTranslatef(0.0f, -malhaMinYVal(), 0.0f);
 
     // ---- Ancora no vértice 100 (coordenadas Blender) ----
@@ -252,7 +252,7 @@ void Personagem::DesenhaPersonagem(GLfloat x, GLfloat y)
     glTranslatef(x, y, 0.0f);
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
     glRotatef(theta + 180, 0.0f, 1.0f, 0.0f);
-    glScalef(malhaEscalaVal(), malhaEscalaVal(), malhaEscalaVal());
+    glScalef(raioCabeca, raioCabeca, raioCabeca);
     glTranslatef(0.0f, -malhaMinYVal(), 0.0f);
 
     switch (direcaoAtual)
@@ -276,15 +276,7 @@ void Personagem::DesenhaPersonagem(GLfloat x, GLfloat y)
 
     glPopMatrix();
 }
-void Personagem::GirarArma(int x, int y)
-{
-    GLfloat dx = x - gX;
-    GLfloat dy = y - gY;
-    GLfloat angulo = (atan2f(dy, dx) * 180.0f / M_PI) - 90;
-    if (angulo > 60 or angulo < -60)
-        return;
-    thetaArma = angulo;
-}
+
 
 void Personagem::Mover(GLfloat dir)
 {
@@ -364,7 +356,7 @@ Tiro *Personagem::Atirar(GLfloat VelocidadeTiro)
     glTranslatef(gX, gY, 0.0f);
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
     glRotatef(theta + 180.0f, 0.0f, 1.0f, 0.0f);
-    glScalef(malhaEscalaVal(), malhaEscalaVal(), malhaEscalaVal());
+    glScalef(raioCabeca, raioCabeca, raioCabeca);
     glTranslatef(0.0f, -malhaMinYVal(), 0.0f);
 
     // ---- pivô da ARMA (não do tiro) ----
@@ -498,7 +490,7 @@ bool Personagem::GetPoseCano(float &px, float &py, float &pz,
     glTranslatef(gX, gY, 0.0f);
     glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
     glRotatef(theta + 180.0f, 0.0f, 1.0f, 0.0f);
-    glScalef(malhaEscalaVal(), malhaEscalaVal(), malhaEscalaVal());
+    glScalef(raioCabeca, raioCabeca, raioCabeca);
     glTranslatef(0.0f, -malhaMinYVal(), 0.0f);
 
     glTranslatef(mao.x, mao.y, mao.z);

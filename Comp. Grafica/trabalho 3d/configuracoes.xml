@@ -1,7 +1,7 @@
 <jogo>
   <arena  altura="2000" largura="2000"/>
-  <jogador raioCabeca="30" velocidade="150" vida="5"/>
+  <jogador raioCabeca="48" velocidade="250" vida="5"/>
   <inimigo raioCabeca="30" tirosPorSegundo="2" velocidadeTiro="200"/>
-  <barril altura="80.0" largura="160.0" nParaGanhar="10" velocidade="100.0" vida="2"/>
-  <tiro velocidade="800.0" tiroPorSegundo="4"/>
+  <barril altura="80.0" largura="140.0" nParaGanhar="10" velocidade="100.0" vida="2"/>
+  <tiro velocidade="1200.0" tiroPorSegundo="4"/>
 </jogo>

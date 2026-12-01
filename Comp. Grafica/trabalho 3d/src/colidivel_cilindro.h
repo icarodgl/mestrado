@@ -26,12 +26,17 @@ protected:
     float dirLocalX = 0.0f, dirLocalY = 0.0f, dirLocalZ = 1.0f;
 
 public:
+    void setRaioColisor(float r) { raio = r; }
+    void setAlturaColisor(float a) { altura = a; }
     ColidivelCilindro(float x = 0, float y = 0, float z = 0, float r = 10, float h = 20)
         : cx(x), cy(y), cz(z), raio(r), altura(h) {}
 
     void SetEscalaColisor(float s) { escalaColisor = s; }
-    void SetBaseLocal(float x, float y, float z) {
-        baseLocalX = x; baseLocalY = y; baseLocalZ = z;
+    void SetBaseLocal(float x, float y, float z)
+    {
+        baseLocalX = x;
+        baseLocalY = y;
+        baseLocalZ = z;
     }
     void SetOffsetLocal(float dx, float dy, float dz)
     {
@@ -73,8 +78,10 @@ public:
         dirLocalY = y / len;
         dirLocalZ = z / len;
     }
-    virtual EixoCilindro GetEixoNoMundo() const {
-        float M[16]; GetMatrizMundo(M);
+    virtual EixoCilindro GetEixoNoMundo() const
+    {
+        float M[16];
+        GetMatrizMundo(M);
         EixoCilindro e;
         AplicaM(M, baseLocalX, baseLocalY, baseLocalZ, e.ax, e.ay, e.az);
         AplicaM(M,
@@ -103,56 +110,62 @@ public:
     void setDebug(bool d = false) { debugMode = d; }
     void ToggleDebug() { debugMode = !debugMode; }
 
-   void DesenhaDebug() const {
-    if (!debugMode) return;
+    void DesenhaDebug() const
+    {
+        if (!debugMode)
+            return;
 
-    float M[16];
-    GetMatrizMundo(M);
+        float M[16];
+        GetMatrizMundo(M);
 
-    glPushMatrix();
-    glMultMatrixf(M);
-    glTranslatef(baseLocalX, baseLocalY, baseLocalZ);  // mesma base
-    // alinha +Z do gluCylinder com o eixo local declarado
-    // (se dirLocal == +Z, o rotate é identidade)
-    if (!(dirLocalX == 0 && dirLocalY == 0 && dirLocalZ == 1)) {
-        float ang = acosf(fmaxf(-1.0f, fminf(1.0f, dirLocalZ))) * 180.0f / M_PI;
-        float axX = -dirLocalY, axY = dirLocalX, axZ = 0.0f;
-        float axLen = sqrtf(axX*axX + axY*axY + axZ*axZ);
-        if (axLen > 1e-6f) {
-            glRotatef(ang, axX/axLen, axY/axLen, axZ/axLen);
-        } else if (dirLocalZ < 0) {
-            glRotatef(180.0f, 1.0f, 0.0f, 0.0f); // +Z -> -Z
+        glPushMatrix();
+        glMultMatrixf(M);
+        glTranslatef(baseLocalX, baseLocalY, baseLocalZ); // mesma base
+        // alinha +Z do gluCylinder com o eixo local declarado
+        // (se dirLocal == +Z, o rotate é identidade)
+        if (!(dirLocalX == 0 && dirLocalY == 0 && dirLocalZ == 1))
+        {
+            float ang = acosf(fmaxf(-1.0f, fminf(1.0f, dirLocalZ))) * 180.0f / M_PI;
+            float axX = -dirLocalY, axY = dirLocalX, axZ = 0.0f;
+            float axLen = sqrtf(axX * axX + axY * axY + axZ * axZ);
+            if (axLen > 1e-6f)
+            {
+                glRotatef(ang, axX / axLen, axY / axLen, axZ / axLen);
+            }
+            else if (dirLocalZ < 0)
+            {
+                glRotatef(180.0f, 1.0f, 0.0f, 0.0f); // +Z -> -Z
+            }
         }
+
+        glDisable(GL_LIGHTING);
+        glDisable(GL_TEXTURE_2D);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glColor4f(0, 1, 0, 0.5f);
+        GLUquadric *q = gluNewQuadric();
+        gluQuadricDrawStyle(q, GLU_LINE);
+        // glTranslated(0,0,-altura/4);
+        // gluCylinder(q, raio, raio, altura*1.5, 16, 4);
+        gluCylinder(q, raio, raio, altura, 16, 4);
+
+        gluDeleteQuadric(q);
+        glDisable(GL_BLEND);
+        glEnable(GL_LIGHTING);
+        glPopMatrix();
+
+        // eixo do teste em vermelho
+        EixoCilindro e = GetEixoNoMundo();
+        glDisable(GL_LIGHTING);
+        glDisable(GL_TEXTURE_2D);
+        glLineWidth(3.0f);
+        glColor3f(1, 0, 0);
+        glBegin(GL_LINES);
+        glVertex3f(e.ax, e.ay, e.az);
+        glVertex3f(e.bx, e.by, e.bz);
+        glEnd();
+        glEnable(GL_LIGHTING);
     }
-
-    glDisable(GL_LIGHTING);
-    glDisable(GL_TEXTURE_2D);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glColor4f(0, 1, 0, 0.5f);
-    GLUquadric* q = gluNewQuadric();
-    gluQuadricDrawStyle(q, GLU_LINE);
-    // glTranslated(0,0,-altura/4);
-    // gluCylinder(q, raio, raio, altura*1.5, 16, 4);
-    gluCylinder(q, raio, raio, altura, 16, 4);
-
-    gluDeleteQuadric(q);
-    glDisable(GL_BLEND);
-    glEnable(GL_LIGHTING);
-    glPopMatrix();
-
-    // eixo do teste em vermelho
-    EixoCilindro e = GetEixoNoMundo();
-    glDisable(GL_LIGHTING);
-    glDisable(GL_TEXTURE_2D);
-    glLineWidth(3.0f);
-    glColor3f(1, 0, 0);
-    glBegin(GL_LINES);
-      glVertex3f(e.ax, e.ay, e.az);
-      glVertex3f(e.bx, e.by, e.bz);
-    glEnd();
-    glEnable(GL_LIGHTING);
-}
 
     static bool ColideCilindro3D(const ColidivelCilindro &a,
                                  const ColidivelCilindro &b)
