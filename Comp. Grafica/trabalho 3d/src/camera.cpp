@@ -47,14 +47,14 @@ void Camera::orbit(float dxPixels, float dyPixels)
 {
     angleXZ -= dxPixels * 0.5f;
     angleXY += dyPixels * 0.5f;
-    if (angleXY > 89.0f)
-        angleXY = 89.0f;
-    if (angleXY < -89.0f)
-        angleXY = -89.0f;
-    while (angleXZ >= 360.0f)
-        angleXZ -= 360.0f;
-    while (angleXZ < 0.0f)
-        angleXZ += 360.0f;
+
+    // PDF: ±60 graus para cima/baixo
+    if (angleXY >  60.0f) angleXY =  60.0f;
+    if (angleXY < -60.0f) angleXY = -60.0f;
+
+    // 360° em torno do jogador
+    while (angleXZ >= 360.0f) angleXZ -= 360.0f;
+    while (angleXZ <    0.0f) angleXZ += 360.0f;
 }
 
 void Camera::setMode(CameraMode m)
@@ -139,16 +139,18 @@ void Camera::computePose(Vec3 &eye, Vec3 &look, Vec3 &upv) const
     }
     case CAM_THERD_PERSON:
     {
-        float px = target.x;
-        float py = target.y;
-        float pz = target.z + 80.0f;
+        float radXZ = angleXZ * M_PI / 180.0f;
+        float radXY = angleXY * M_PI / 180.0f;
 
-        float dist = distance * thirdPersonFactor;
-        float alt = thirdPersonHeight;
+        float horiz = distance/4 * cosf(radXY);
+        float vert  = distance/4 * sinf(radXY);
 
-        eye = {px - dirX * dist, py - dirY * dist, pz + alt};
-        look = {px, py, pz};
-        upv = {0, 0, 1};
+        eye.x = target.x + horiz * cosf(radXZ);
+        eye.y = target.y + horiz * sinf(radXZ);
+        eye.z = target.z + vert;
+
+        look = {target.x, target.y, target.z + 40.0f};  // centro do jogador
+        upv  = {0, 0, 1};
         break;
     }
 

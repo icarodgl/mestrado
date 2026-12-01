@@ -225,7 +225,7 @@ static void controlaBarris(GLfloat dt)
     {
         tempoCriarBarril = now + FloatAleatorio(1000.0, 5000.0);
         GLfloat y = config.arena.altura / 2.0f;
-        Barril *b = new Barril(ladoBarril, y, 1); // IntAleatorio(0, 1));
+        Barril *b = new Barril(ladoBarril, y, IntAleatorio(0, 1));
         b->Configurar(config);
         for (int i = 0; i < qtBarril; ++i)
         {
@@ -401,14 +401,24 @@ void keyPress(unsigned char key, int, int)
         camera_reshape(glutGet(GLUT_WINDOW_WIDTH), glutGet(GLUT_WINDOW_HEIGHT));
         break;
 
-    // teclas 2/3/4 trocam preset de iluminação (útil para testar)
+    // ---- CÂMERAS (PDF: 1, 2, 3) ----
+    case '1':
+        camera_set_mode(CAM_FIRST_PERSON);
+        break;
     case '2':
-        lighting_preset_jogo();
+        camera_set_mode(CAM_GUN);
         break;
     case '3':
+        camera_set_mode(CAM_THERD_PERSON);
+        break;
+
+    case '5':
+        lighting_preset_jogo();
+        break;
+    case '6':
         lighting_preset_estudio();
         break;
-    case '4':
+    case '7':
         lighting_preset_sol();
         break;
     case 'n':
@@ -489,6 +499,27 @@ void init(void)
     // Projeção inicial (reshape também fará isso no primeiro frame)
     camera_reshape(Width, Height);
 }
+void mouseAtivo(int x, int y)
+{
+    int dx = x - lastMouseX;
+    int dy = y - lastMouseY;
+    lastMouseX = x;
+    lastMouseY = y;
+
+    if (dx == 0 && dy == 0)
+        return;
+
+    if (mouseBtnDown) {
+        // Botão DIREITO: orbita a câmera 3
+        camera_orbit((float)dx, (float)dy);
+    } 
+    CameraMode m = camera_get_mode();
+    bool permitePitch = (m == CAM_FIRST_PERSON || m == CAM_GUN || m == CAM_THERD_PERSON);
+    personagem.GirarArmaComMouse(dx, dy,permitePitch);
+    
+
+    glutPostRedisplay();
+}
 void mousePassivo(int x, int y)
 {
     int centerX = Width / 2;
@@ -497,11 +528,13 @@ void mousePassivo(int x, int y)
     float dy = (float)(y - centerY);
 
     if (dx != 0.0f || dy != 0.0f)
-    {
-        personagem.GirarArmaComMouse(dx, dy);
+{
+        CameraMode m = camera_get_mode();
+        bool permitePitch = (m == CAM_FIRST_PERSON || m == CAM_GUN || m == CAM_THERD_PERSON);
+            personagem.GirarArmaComMouse(dx, dy,permitePitch);
+
     }
 
-    // Teleporta o cursor de volta para o centro
     if (x != centerX || y != centerY)
     {
         glutWarpPointer(centerX, centerY);
@@ -678,7 +711,7 @@ int main(int argc, char *argv[])
     glutKeyboardUpFunc(keyup);
     glutIdleFunc(idle);
     glutPassiveMotionFunc(mousePassivo);
-    glutMotionFunc(mousePassivo);
+    glutMotionFunc(mouseAtivo);
     glutMouseFunc(mouseClick);
 
     init();

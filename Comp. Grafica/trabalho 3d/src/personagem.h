@@ -44,8 +44,8 @@ class Personagem : public ColidivelCilindro
     // limites do pitch
     GLfloat thetaArma = 0;
     GLfloat thetaArmaPitch = 0.0f; // pitch da arma (graus, -90..+90)
-    GLfloat pitchMin = -30.0f;
-    GLfloat pitchMax = 30.0f;
+    GLfloat pitchMin = -60.0f;
+    GLfloat pitchMax = 60.0f;
     static const int PONTO_MAO = 1234;
     static const int PONTO_APONTA = 5678;
 
@@ -55,8 +55,6 @@ class Personagem : public ColidivelCilindro
     float tempoSemMover = 0.0f;
 
     bool lanternaAcesa = false;
-
-
 
 private:
     void DesenhaPersonagem(GLfloat x, GLfloat y);
@@ -112,7 +110,7 @@ public:
         theta += dir * velocidade;
         SetRotateColisorZ(theta);
     }
-    void getPos(GLfloat &x, GLfloat &y,GLfloat &z)
+    void getPos(GLfloat &x, GLfloat &y, GLfloat &z)
     {
         x = gX;
         y = gY;
@@ -133,15 +131,20 @@ public:
         thetaArma = 0.0f;
         thetaArmaPitch = 0.0f;
     }
-    void GirarArmaComMouse(float dxPixels, float dyPixels)
+
+    void GirarArmaComMouse(float dxPixels, float dyPixels, bool permitePitch = true)
     {
         thetaArma += dxPixels * -sensibilidadeMouseYaw;
-        thetaArmaPitch -= dyPixels * -sensibilidadeMousePitch;
 
-        if (thetaArmaPitch > pitchMax)
-            thetaArmaPitch = pitchMax;
-        if (thetaArmaPitch < pitchMin)
-            thetaArmaPitch = pitchMin;
+        if (permitePitch)
+        {
+            thetaArmaPitch -= dyPixels * -sensibilidadeMousePitch;
+
+            if (thetaArmaPitch > pitchMax)
+                thetaArmaPitch = pitchMax;
+            if (thetaArmaPitch < pitchMin)
+                thetaArmaPitch = pitchMin;
+        }else thetaArmaPitch = 0;
 
         if (thetaArma > pitchMax)
             thetaArma = pitchMax;

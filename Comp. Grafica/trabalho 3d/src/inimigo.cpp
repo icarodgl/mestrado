@@ -46,10 +46,10 @@ void Inimigo::SetArmaLook(const float alvo[3])
     armaAngulo = atan2f(dy, dx) * 180.0f / M_PI;
     armaAngulo+=90;
 
-    if (armaAngulo > 30.0f)
-        armaAngulo = 30.0f;
-    if (armaAngulo < -30.0f)
-        armaAngulo = -30.0f;
+    if (armaAngulo > 60.0f)
+        armaAngulo = 60.0f;
+    if (armaAngulo < -60.0f)
+        armaAngulo = -60.0f;
 
 
     // ---- Pitch: inclinação vertical ----
@@ -57,8 +57,7 @@ void Inimigo::SetArmaLook(const float alvo[3])
     float distXY = sqrtf(dx * dx + dy * dy);
     armaPitch = atan2f(dz, distXY) * 180.0f / M_PI;
 
-    // Clamps de segurança (mesma faixa do Personagem: -30..+30)
-    // Se quiser 60° do PDF, troque para -60/+60
+    // Clamps de segurança (mesma faixa do Personagem: -60/+60)
     if (armaPitch > 60.0f)
         armaPitch = 60.0f;
     if (armaPitch < -60.0f)

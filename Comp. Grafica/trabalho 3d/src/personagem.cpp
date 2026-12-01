@@ -304,7 +304,7 @@ void Personagem::GirarArma(int x, int y)
     GLfloat dx = x - gX;
     GLfloat dy = y - gY;
     GLfloat angulo = (atan2f(dy, dx) * 180.0f / M_PI) - 90;
-    if (angulo > 30 or angulo < -30)
+    if (angulo > 60 or angulo < -60)
         return;
     thetaArma = angulo;
 }
@@ -527,7 +527,7 @@ bool Personagem::GetPoseCano(float &px, float &py, float &pz,
     glRotatef(thetaArmaPitch, 1.0f, 0.0f, 0.0f);
 
     glScalef(escalaArmaVal(), escalaArmaVal(), escalaArmaVal());
-    glTranslatef(0.0f, 0.2f, 0.8f);
+    glTranslatef(0.0f, 0.2f, 0.3f);
 
     GLfloat mv[16];
     glGetFloatv(GL_MODELVIEW_MATRIX, mv);
