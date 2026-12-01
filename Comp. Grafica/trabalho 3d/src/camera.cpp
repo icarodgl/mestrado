@@ -15,7 +15,7 @@ void Camera::init()
 {
     mode = CAM_FIRST_PERSON;
     distance = 1200.0f;
-    angleXZ = 0.0f;
+    angleXZ = -90.0f;
     angleXY = 30.0f;
     target = {0, 0, 0};
     position = {0, 0, 0};
