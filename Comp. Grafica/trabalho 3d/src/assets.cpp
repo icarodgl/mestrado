@@ -101,36 +101,36 @@ void Assets::calculaBoundingBox(const mesh &m, float &escala,
 // -----------------------------------------------------------------------------
 void Assets::carregaTexturas()
 {
-    m_texBarril = loadTex("src/assets/barril.bmp");
-    m_texBala = loadTex("src/assets/bala.bmp");
-    m_texCone = loadTex("src/assets/cone.bmp");
-    m_texArvore = loadTex("src/assets/arvore.bmp");
-    m_texChao = loadTex("src/assets/piso2.bmp");
-    m_texInimigo = loadTex("src/assets/inimigo/inimigo.bmp");
-    m_texArma = loadTex("src/assets/arma.bmp");
-    m_texPersonagem = loadTex("src/assets/character.bmp");
+    m_texBarril = loadTex("assets/barril.bmp");
+    m_texBala = loadTex("assets/bala.bmp");
+    m_texCone = loadTex("assets/cone.bmp");
+    m_texArvore = loadTex("assets/arvore.bmp");
+    m_texChao = loadTex("assets/piso2.bmp");
+    m_texInimigo = loadTex("assets/inimigo/inimigo.bmp");
+    m_texArma = loadTex("assets/arma.bmp");
+    m_texPersonagem = loadTex("assets/character.bmp");
 
     const char *nomes[6] = {
-        "src/assets/skybox/right.bmp",
-        "src/assets/skybox/left.bmp",
-        "src/assets/skybox/top.bmp",
-        "src/assets/skybox/bottom.bmp",
-        "src/assets/skybox/front.bmp",
-        "src/assets/skybox/back.bmp"};
+        "assets/skybox/right.bmp",
+        "assets/skybox/left.bmp",
+        "assets/skybox/top.bmp",
+        "assets/skybox/bottom.bmp",
+        "assets/skybox/front.bmp",
+        "assets/skybox/back.bmp"};
     for (int i = 0; i < 6; ++i)
         m_texSkybox[i] = loadTex(nomes[i]);
 
     const char *nomesNoite[6] = {
-        "src/assets/skybox/noite_right.bmp",
-        "src/assets/skybox/noite_left.bmp",
-        "src/assets/skybox/noite_top.bmp",
-        "src/assets/skybox/noite_bottom.bmp",
-        "src/assets/skybox/noite_front.bmp",
-        "src/assets/skybox/noite_back.bmp"};
+        "assets/skybox/noite_right.bmp",
+        "assets/skybox/noite_left.bmp",
+        "assets/skybox/noite_top.bmp",
+        "assets/skybox/noite_bottom.bmp",
+        "assets/skybox/noite_front.bmp",
+        "assets/skybox/noite_back.bmp"};
     for (int i = 0; i < 6; ++i)
         m_texSkyboxNoite[i] = loadTex(nomesNoite[i]);
 
-    m_texSkyboxEsfera = loadTex("src/assets/skybox/skybox.bmp");
+    m_texSkyboxEsfera = loadTex("assets/skybox/skybox.bmp");
 }
 
 // -----------------------------------------------------------------------------
@@ -139,25 +139,25 @@ void Assets::carregaTexturas()
 void Assets::carregaMalhas()
 {
     // Barril
-    if (loadMeshSafe(m_malhaBarril, "src/assets/barril.obj"))
+    if (loadMeshSafe(m_malhaBarril, "assets/barril.obj"))
         // calculaBoundingBox(m_malhaBarril, m_escalaBarril, m_minYBarril, 48.0f);
 
         // Bala
-        if (loadMeshSafe(m_malhaBala, "src/assets/bala.obj"))
+        if (loadMeshSafe(m_malhaBala, "assets/bala.obj"))
             calculaBoundingBox(m_malhaBala, m_escalaBala, m_minYBala, 15.0f);
 
     // Cone
-    loadMeshSafe(m_malhaCone, "src/assets/cone.obj");
+    loadMeshSafe(m_malhaCone, "assets/cone.obj");
 
     // Árvore
-    loadMeshSafe(m_malhaArvore, "src/assets/arvore2.obj");
+    loadMeshSafe(m_malhaArvore, "assets/arvore2.obj");
 
     // Inimigo (frames de animação)
     m_framesInimigo.clear();
     for (int i = 1; i <= 10; ++i)
     {
         char path[512];
-        snprintf(path, sizeof(path), "src/assets/inimigo/inimigo%d.obj", i);
+        snprintf(path, sizeof(path), "assets/inimigo/inimigo%d.obj", i);
         mesh m;
         if (m.loadMesh(path))
         {
@@ -168,7 +168,7 @@ void Assets::carregaMalhas()
             fprintf(stderr, "Assets: FALHA frame inimigo %d\n", i);
     }
     // Personagem
-    if (loadMeshSafe(m_malhaPersonagem, "./src/assets/mirando.obj"))
+    if (loadMeshSafe(m_malhaPersonagem, "./assets/mirando.obj"))
     {
         calculaBoundingBox(m_malhaPersonagem,
                            m_escalaPersonagem,
@@ -177,7 +177,7 @@ void Assets::carregaMalhas()
     }
 
     // Arma
-    if (loadMeshSafe(m_malhaArma, "src/assets/arma.obj"))
+    if (loadMeshSafe(m_malhaArma, "assets/arma.obj"))
     {
         // Arma não precisa de bbox pra escala — só mantém 1.0
         m_escalaArma = 1.0f;

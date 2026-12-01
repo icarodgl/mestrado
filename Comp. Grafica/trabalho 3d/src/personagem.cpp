@@ -202,23 +202,23 @@ void Personagem::GaranteAnimacao()
     if (animCarregada)
         return;
 
-    animParado.load("src/assets/mirando.obj", 0, 0);
+    animParado.load("assets/mirando.obj", 0, 0);
     animParado.setFPS(1.0f);
     animParado.setLoop(true);
 
-    animAndandoFrente.load("src/assets/andando_frente/passo%d.obj", 1, 24);
+    animAndandoFrente.load("assets/andando_frente/passo%d.obj", 1, 24);
     animAndandoFrente.setFPS(24.0f);
     animAndandoFrente.setLoop(true);
 
-    animAndandoTras.load("src/assets/andando_tras/passo%d.obj", 1, 11);
+    animAndandoTras.load("assets/andando_tras/passo%d.obj", 1, 11);
     animAndandoTras.setFPS(12.0f);
     animAndandoTras.setLoop(true);
 
-    animAndandoEsq.load("src/assets/andando_esq/passo%d.obj", 1, 5);
+    animAndandoEsq.load("assets/andando_esq/passo%d.obj", 1, 5);
     animAndandoEsq.setFPS(12.0f);
     animAndandoEsq.setLoop(true);
 
-    animAndandoDir.load("src/assets/andando_dir/passo%d.obj", 1, 5);
+    animAndandoDir.load("assets/andando_dir/passo%d.obj", 1, 5);
     animAndandoDir.setFPS(12.0f);
     animAndandoDir.setLoop(true);
 
