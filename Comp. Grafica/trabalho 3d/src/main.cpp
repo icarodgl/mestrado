@@ -20,8 +20,9 @@
 Configuracao config;
 int keyStatus[256];
 
-GLint Width = 1000;
-GLint Height = 1000;
+GLint Width = 500;
+GLint Height = 700;
+const int ALTURA_VISAO_OPONENTE = 200;
 
 // Mouse
 static GLdouble s_modelview[16];
@@ -275,19 +276,18 @@ static void desenhaBarris()
 // ------------------------------------------------------------------
 // HUD 2D (por cima da cena 3D)
 // ------------------------------------------------------------------
-static void desenhaUI2D()
+static void desenhaUI2D(int vpW, int vpH)
 {
     glMatrixMode(GL_PROJECTION);
     glPushMatrix();
     glLoadIdentity();
-    glOrtho(0, Width, Height, 0, -1, 1);
-
+    glOrtho(0, vpW, vpH, 0, -1, 1);
     glMatrixMode(GL_MODELVIEW);
     glPushMatrix();
     glLoadIdentity();
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_LIGHTING);
-    gameUI.SetViewport(Width, Height);
+    gameUI.SetViewport(vpW, vpH);
     gameUI.Desenha();
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
@@ -297,12 +297,18 @@ static void desenhaUI2D()
     glPopMatrix();
     glMatrixMode(GL_MODELVIEW);
 }
-
-static void desenhaMinimapa()
+static void desenhaCena3D()
 {
-    minimapa.Begin(Width, Height);
+    personagem.Desenha();
+    arena.Desenha();
+    desenhaTiros();
+    desenhaBarris();
+}
+static void desenhaMinimapa(int vpW, int vpH)
+{
+    minimapa.Begin(vpW, vpH);
     minimapa.Desenhar(personagem, barris, qtBarril);
-    minimapa.End(Width, Height);
+    minimapa.End(vpW, vpH);
 }
 // ------------------------------------------------------------------
 // Cena
@@ -311,7 +317,9 @@ void renderScene(void)
 {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    camera_apply(); // 1) câmera
+    glViewport(0, 0, Width, Height - ALTURA_VISAO_OPONENTE);
+    camera_apply(); // câmera principal
+
     capturaMatrizesCamera();
     lighting_apply(); // 2) luzes (na MODELVIEW da câmera)
     lighting_debug(debugState);
@@ -320,9 +328,22 @@ void renderScene(void)
     desenhaTiros();
     desenhaBarris();
 
-    // 4) HUD por cima (troca de projeção e volta)
-    desenhaUI2D();
-    desenhaMinimapa();
+    // HUD por cima (troca de projeção e volta)
+    desenhaUI2D(Width, Height - ALTURA_VISAO_OPONENTE);
+    desenhaMinimapa(Width, Height - ALTURA_VISAO_OPONENTE);
+
+        // ---------- VISÃO DO OPONENTE (topo, 500x200) ----------
+    glViewport(0, Height - ALTURA_VISAO_OPONENTE,
+               Width, ALTURA_VISAO_OPONENTE);
+    glClear(GL_DEPTH_BUFFER_BIT);
+
+    camera_oponente_set_viewport(0, Height - ALTURA_VISAO_OPONENTE,
+                                 Width, ALTURA_VISAO_OPONENTE);
+    lighting_apply();              // de novo, na MODELVIEW do oponente
+    desenhaCena3D();               // cena vista pelos olhos do oponente
+
+    // ---------- Restaura ----------
+    glViewport(0, 0, Width, Height);
 
     glutSwapBuffers();
 }
@@ -484,6 +505,7 @@ void init(void)
                                                        // ---- Estado de textura ----
     glDisable(GL_CULL_FACE);
     camera_init();
+    camera_oponente_init();
     lighting_init();
     lighting_preset_jogo();
 
@@ -516,7 +538,7 @@ void mouseAtivo(int x, int y)
 void mousePassivo(int x, int y)
 {
     int centerX = Width / 2;
-    int centerY = Height / 2;
+    int centerY = (Height - ALTURA_VISAO_OPONENTE)  / 2;
     float dx = (float)(x - centerX);
     float dy = (float)(y - centerY);
 
@@ -532,6 +554,32 @@ void mousePassivo(int x, int y)
         glutWarpPointer(centerX, centerY);
     }
     glutPostRedisplay();
+}
+
+void cameraOponente(){
+int idx = barrilAlvoIdx();
+float px, py, pz;
+personagem.getPos(px, py, pz);
+if (idx >= 0 && barris[idx])
+{
+    float bx, by, bz;
+    barris[idx]->GetPosition(bx, by, bz);
+    if (barris[idx]->TemInimigoVivo())
+        camera_oponente_instance().setPosition(bx-75, by-15, bz + 140.0f);
+    else
+        camera_oponente_instance().setPosition(bx-75, by, bz + 70.0f);
+
+    if (by < py){
+        py = -1000;
+    }
+    camera_oponente_instance().setTarget(px, py, pz + 40.0f);
+    camera_oponente_instance().setUp({0.0f, 0.0f, 1.0f});
+}
+else
+{
+    camera_oponente_instance().setPosition(0, 300, 300);
+    camera_oponente_instance().setTarget(px, py, pz + 40.0f);
+}
 }
 
 void idle(void)
@@ -584,28 +632,28 @@ void idle(void)
     personagem.AtualizaAnimacaoAnim(dt);
     InimigoCamera = barrilAlvoIdx();
     GLfloat px, py, pz;
-
+    cameraOponente();
     switch (camera_get_mode())
     {
-    case CAM_ENEMY_VIEW:
-        if (InimigoCamera >= 0 && barris[InimigoCamera])
-        {
-            float bx, by, bz;
-            barris[InimigoCamera]->GetPosition(bx, by, bz);
-            camera_instance().setPosition(bx - 60, by - 10, bz + 150);
-            float pxp, pyp, pz;
-            personagem.getPos(pxp, pyp, pz);
-            camera_instance().setTarget(pxp, pyp, 100);
-        }
-        else
-        {
+    // case CAM_ENEMY_VIEW:
+    //     if (InimigoCamera >= 0 && barris[InimigoCamera])
+    //     {
+    //         float bx, by, bz;
+    //         barris[InimigoCamera]->GetPosition(bx, by, bz);
+    //         camera_instance().setPosition(bx - 60, by - 10, bz + 150);
+    //         float pxp, pyp, pz;
+    //         personagem.getPos(pxp, pyp, pz);
+    //         camera_instance().setTarget(pxp, pyp, 100);
+    //     }
+    //     else
+    //     {
 
-            // fallback: olha pro personagem com a câmera de cima
-            personagem.getPos(px, py, pz);
-            camera_instance().setPosition(px, py - 300.0f, 250.0f);
-            camera_instance().setTarget(px, py, pz);
-        }
-        break;
+    //         // fallback: olha pro personagem com a câmera de cima
+    //         personagem.getPos(px, py, pz);
+    //         camera_instance().setPosition(px, py - 300.0f, 250.0f);
+    //         camera_instance().setTarget(px, py, pz);
+    //     }
+    //     break;
 
     case CAM_FIRST_PERSON:
     case CAM_THERD_PERSON:

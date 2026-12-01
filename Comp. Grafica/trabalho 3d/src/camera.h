@@ -36,14 +36,14 @@ public:
     float distance = 1200.0f;
     float angleXZ  = 90.0f;
     float angleXY  = 30.0f;
-    float pitch    = 0.0f;   // -89..+89
+    float pitch    = 0.0f;
     float baseHeight = 100.0f;
     float personagemAngulo = 0.0f;
 
     // offsets por modo (ajuste fino)
     float thirdPersonFactor = 0.15f;
     float thirdPersonHeight = 60.0f;
-    float firstPersonEyeZ   = 60.0f;
+    float firstPersonEyeZ   = 65.0f;
     float firstPersonAdvance = 15.0f;
     float firstPersonEyeY   = 6.0f;
     float firstPersonEyeX   = -6.0f;
@@ -57,6 +57,7 @@ public:
     void init();
     void reshape(int w, int h);
     void apply();                  // aplica projeção + gluLookAt
+    void apply(int vx, int vy, int vw, int vh);
 
     void setMode(CameraMode m);
     CameraMode getMode() const { return mode; }
@@ -64,6 +65,7 @@ public:
 
     void setTarget(float x, float y, float z) { target = {x, y, z}; }
     void setTarget(const Vec3 &t) { target = t; }
+    void setUp(const Vec3 &u) { up = u; }
     Vec3 getTarget() const { return target; }
 
     void setPosition(float x, float y, float z) { position = {x, y, z}; }
@@ -113,5 +115,10 @@ void set_near_plane(float np);
 // novas (opcionais) — via classe
 Camera &camera_instance();
 void camera_set_position(float x, float y, float z);
+
+
+Camera &camera_oponente_instance();
+void    camera_oponente_init(void);
+void    camera_oponente_set_viewport(int x, int y, int w, int h);
 
 #endif

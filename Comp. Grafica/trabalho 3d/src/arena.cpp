@@ -183,24 +183,27 @@ void Arena::DesenhaArvoresParedes() const
     float w = largura / 2.0f;
     float d = profundidade / 2.0f;
 
-    const int metade = (numArvores > 1) ? (numArvores / 2) : 1;
-
+    float div = 100.0;
     // Paredes Sul/Norte (ao longo de X)
-    for (int i = 0; i < metade; ++i)
+    for (int i = 0; i < (w/div); ++i)
     {
-        float t = (i + 0.5f) / (float)metade;
+        float t = (i + 0.5f) / (w/div);
         float x = -w + t * largura;
         DesenhaArvore(x, -d, 90.0f);
+        DesenhaArvore(x, -d, 0.0f);
         DesenhaArvore(x, d, 90.0f);
+        DesenhaArvore(x, d, 0.0f);
     }
 
     // Paredes Oeste/Leste (ao longo de Y)
-    for (int i = 0; i < numArvores; ++i)
+    for (int i = 0; i < (d/div); ++i)
     {
-        float t = (i + 0.5f) / (float)numArvores;
+        float t = (i + 0.5f) / (d/div);
         float y = -d + t * profundidade;
         DesenhaArvore(-w, y, 0.0f);
         DesenhaArvore(w, y, 0.0f);
+        DesenhaArvore(-w, y, 90.0f);
+        DesenhaArvore(w, y, 90.0f);
     }
 }
 

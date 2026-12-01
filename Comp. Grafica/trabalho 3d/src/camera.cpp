@@ -260,3 +260,44 @@ void camera_set_pitch(float a) { g_camera.setPitch(a); }
 void set_near_plane(float np) { g_camera.setNearPlane(np); }
 
 void camera_set_position(float x, float y, float z) { g_camera.setPosition(x, y, z); }
+
+
+void Camera::apply(int vx, int vy, int vw, int vh)
+{
+    if (vh == 0) vh = 1;
+
+    setNearFarForMode();
+
+    glViewport(vx, vy, vw, vh);
+
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluPerspective(45.0,
+                   (double)vw / (double)vh,
+                   nearPlane, farPlane);
+
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+
+    Vec3 eye, look, upv;
+    computePose(eye, look, upv);
+
+    gluLookAt(eye.x, eye.y, eye.z,
+              look.x, look.y, look.z,
+              upv.x, upv.y, upv.z);
+}
+
+static Camera g_cameraOponente;
+
+Camera &camera_oponente_instance() { return g_cameraOponente; }
+
+void camera_oponente_init(void)
+{
+    g_cameraOponente.init();
+    g_cameraOponente.setMode(CAM_ENEMY_VIEW);
+}
+
+void camera_oponente_set_viewport(int x, int y, int w, int h)
+{
+    g_cameraOponente.apply(x, y, w, h);
+}
