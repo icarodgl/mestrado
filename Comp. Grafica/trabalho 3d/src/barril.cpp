@@ -20,12 +20,12 @@ void Barril::Configurar(Configuracao conf)
     maxDistBarril = conf.arena.altura;
 
     barrilAltura = conf.barril.altura;
-    barrilLagura= conf.barril.largura;
-    float a = escalaMalha*(barrilLagura*1.8)/100;
+    barrilLagura = conf.barril.largura;
+    float a = escalaMalha * (barrilLagura * 1.8) / 100;
     setAlturaColisor(a);
-    setRaioColisor(5+escalaMalha*(barrilAltura)/100);
+    setRaioColisor(5 + escalaMalha * (barrilAltura) / 100);
     SetOffsetLocal(0.0f, 0.0f, -a);
-        SetBaseLocal(0, 0, 0);
+    SetBaseLocal(0, 0, 0);
     if (temInimigo)
     {
         if (!inimigo)
@@ -55,7 +55,7 @@ void Barril::Desenha()
         glTranslatef(cx, cy, cz);
         glRotatef(90.0f, 0.0f, 0.0f, 1.0f);
         glRotatef(-anguloRotacao, 0.0f, 1.0f, 0.0f);
-        glScalef(escalaMalha*(barrilAltura/100), escalaMalha*(barrilAltura/100), escalaMalha*(barrilAltura/100));
+        glScalef(escalaMalha * (barrilAltura / 100), escalaMalha * (barrilAltura / 100), escalaMalha * (barrilAltura / 100));
 
         // Material customizado — só do barril
         Material matBarril;
@@ -91,17 +91,17 @@ void Barril::DesenhaVida()
 
     // Billboard
     GLfloat mv[16];
-    glGetFloatv(GL_MODELVIEW_MATRIX, mv);
-    mv[0] = 1;
-    mv[1] = 0;
-    mv[2] = 0;
-    mv[4] = 0;
-    mv[5] = 1;
-    mv[6] = 0;
-    mv[8] = 0;
-    mv[9] = 0;
-    mv[10] = 1;
-    glLoadMatrixf(mv);
+    glGetFloatv(GL_MODELVIEW_MATRIX, mv);// lê a matriz 4x4 atual
+    mv[0] = 1;  // 1ª coluna (eixo X)
+    mv[1] = 0;  // 1ª coluna (eixo X)
+    mv[2] = 0;  // 1ª coluna (eixo X)
+    mv[4] = 0;  // 2ª coluna (eixo Y)
+    mv[5] = 1;  // 2ª coluna (eixo Y)
+    mv[6] = 0;  // 2ª coluna (eixo Y)
+    mv[8] = 0;  // 3ª coluna (eixo Z)
+    mv[9] = 0;  // 3ª coluna (eixo Z)
+    mv[10] = 1; // 3ª coluna (eixo Z)
+    glLoadMatrixf(mv);// aplica a matriz billboard
 
     glDisable(GL_LIGHTING);
     glDisable(GL_DEPTH_TEST);
@@ -111,6 +111,7 @@ void Barril::DesenhaVida()
     int largura = 0;
     for (const char *c = texto; *c; ++c)
         largura += glutBitmapWidth(GLUT_BITMAP_HELVETICA_18, *c);
+    // desenha    
     glRasterPos3f(-largura * 0.5f, 0.0f, 0.0f);
     for (const char *c = texto; *c; ++c)
         glutBitmapCharacter(GLUT_BITMAP_HELVETICA_18, *c);
@@ -121,12 +122,13 @@ void Barril::DesenhaVida()
 }
 void Barril::AtualizaInimigo(float dt, GLfloat lookX, GLfloat lookY, GLfloat lookZ)
 {
-    if (!inimigo) return;
+    if (!inimigo)
+        return;
 
     inimigo->Atualiza(dt);
     inimigo->SetPosicao(cx - escalaMalha * 1.5, cy, cz + 45);
 
-    float alvo[3] = { lookX, lookY, lookZ };
+    float alvo[3] = {lookX, lookY, lookZ};
     inimigo->SetArmaLook(alvo);
 }
 

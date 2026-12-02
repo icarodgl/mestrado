@@ -305,10 +305,14 @@ void Personagem::MoverLado(GLfloat dir)
     GLfloat vx = cosf(rad) * (dir * velocidade);
     GLfloat vy = sinf(rad) * (dir * velocidade);
 
-    // Limites da arena no eixo X (considerando o raio da cabeça)
-    if ((gX > (larguraArena - raioCabeca) && dir > 0) ||
-        (gX < -(larguraArena - raioCabeca) && dir < 0))
+    // arena Altura
+    if ((gY > ((0 - raioCabeca)) and vy > 0) or (gY < -((alturaArena / 2) - raioCabeca) and vy < 0))
         return;
+
+    // arena Largura
+    if ((gX > ((larguraArena / 2) - raioCabeca) and vx > 0) or (gX < -((larguraArena / 2) - raioCabeca) and vx < 0))
+        return;
+        
     gX += vx;
     gY += vy;
     gZ = 0.0;

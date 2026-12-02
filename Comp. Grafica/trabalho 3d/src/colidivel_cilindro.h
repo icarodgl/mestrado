@@ -17,7 +17,7 @@ protected:
     float cx, cy, cz;
     float raio;
     float altura;
-    float anguloX, anguloY, anguloZ;
+    float anguloX = 0.0, anguloY = 0.0, anguloZ = 0.0;
     float escalaColisor = 1.0f;
     float offsetLocalX = 0.0f;
     float offsetLocalY = 0.0f;
