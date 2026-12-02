@@ -1,0 +1,51 @@
+Jogo 3D
+Movimentação
+
+W — Andar para frente
+S — Andar para trás
+A — Girar para a esquerda
+D — Girar para a direita
+Q — Andar de lado para a esquerda
+E — Andar de lado para a direita
+Barra de espaço — Atirar
+Mira
+
+Mover o mouse — A arma acompanha o mouse (para cima, baixo, esquerda, direita)
+Clique esquerdo — Atirar
+
+Obs.: A arma tem limite de movimento de 60 graus para cada lado (cone de tiro). Não dá para virar a arma para trás.
+Câmeras
+
+O jogo tem três visões diferentes. Troque a qualquer momento:
+
+1 — Primeira pessoa: você vê pelos olhos do personagem, olhando para frente
+2 — Na arma: você vê pelo cano da arma, como uma mira. Aparece parte do cano na tela
+3 — Terceira pessoa: a câmera fica atrás e acima do personagem, mostrando o corpo inteiro
+TAB — Troca para outras câmeras extras
+Controlando a câmera 3 (terceira pessoa)
+
+Segurar botão direito do mouse + arrastar — Gira a câmera em volta do personagem (360 graus)
+Arrastar para cima/baixo — Sobe ou desce o ângulo da câmera
+Tecla + — Aproxima a câmera (zoom in)
+Tecla - — Afasta a câmera (zoom out)
+
+Obs.: Nas câmeras 1 e 2, o mouse só controla a arma. Na câmera 3, o mouse também gira a câmera em volta do personagem, mas apenas quando você segura o botão direito.
+Iluminação e ambiente
+
+5 — Iluminação padrão do jogo (luz principal + preenchimento)
+6 — Iluminação de estúdio (três pontos de luz, como num ensaio fotográfico)
+7 — Iluminação de sol (luz dura, sombras fortes)
+N — Liga/desliga o modo noturno: todas as luzes da arena apagam e a lanterna da sua arma vira a única fonte de luz
+F — Liga/desliga a lanterna da arma manualmente (independente do modo noturno)
+
+Obs.: O modo noturno é uma das funcionalidades principais. Aperte N e veja a arena ficar escura, iluminada apenas pelo cone de luz que sai da sua arma. Mova o mouse para ver o feixe acompanhar a mira.
+Pausa e reinício
+
+P — Pausa os barris e os tiros inimigos. Você pode continuar se movendo e atirando
+R — Reinicia o jogo do zero (zera pontos, vida e barris)
+
+Obs.: A pausa é útil quando você quiser demonstrar o jogo sem que os barris atrapalhem. Você continua livre para mirar, atirar e mostrar as funcionalidades.
+Debug e demonstração
+
+V — Liga/desliga os modos de debug: mostra a área de colisão dos personagens (cilindros verdes) e as luzes da cena (marcadores coloridos)
+
