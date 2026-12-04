@@ -9,25 +9,21 @@ class ShortestPath:
     """Caminho mínimo da origem até `destination`."""
 
     def __init__(self, destination, path, cost):
-        """`path` é a lista de nós na ordem origem->destino; `cost` é float."""
         self._destination = destination
-        self._path = tuple(path)   # imutável
+        self._path = tuple(path)
         self._cost = float(cost)
 
     def destination(self):
-        """Nome do nó de destino."""
-        ...
+        return self._destination
 
     def path(self):
-        """Tupla de nós do caminho (origem primeiro)."""
-        ...
+        return self._path
 
     def cost(self):
-        """Custo total (float)."""
-        ...
+        return self._cost
 
     def format_line(self):
-        """Retorna a linha no formato:
-        'SHORTEST PATH TO <dest>: <dest> <- ... <- <orig> (Distance: X.XX)'
-        """
-        ...
+        # Caminho é origem -> ... -> destino; impressão é destino <- ... <- origem
+        caminho_invertido = " <- ".join(reversed(self._path))
+        return (f"SHORTEST PATH TO {self._destination}: "
+                f"{caminho_invertido} (Distance: {self._cost:.2f})")

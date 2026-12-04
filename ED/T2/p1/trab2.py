@@ -43,7 +43,7 @@ def main(argv):
 
     file_io = FileIO(input_path,output_path)
 
-    # 2) Leitura do grafo (I/O isolado em file_io)
+
     try:
         src, graph = file_io.read_graph()
     except FileNotFoundError:
@@ -54,12 +54,11 @@ def main(argv):
         print(f"Erro ao ler entrada '{input_path}': {exc}", file=sys.stderr)
         return _EXIT_INPUT_ERROR
 
-    # 3) Execução do algoritmo (função pura, sem estado global)
+
     results = shortest_paths(graph, src)
 
-    # 4) Escrita da saída (ordenada por custo; feito em file_io)
     try:
-        FileIO.write_results(results)
+        file_io.write_results(results)
     except OSError as exc:
         print(f"Erro ao gravar saída '{output_path}': {exc}", file=sys.stderr)
         return _EXIT_OUTPUT_ERROR

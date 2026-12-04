@@ -11,3 +11,4 @@ def shortest_paths(graph, src):
     a partir de `src` (inclui src com custo 0.0 e caminho [src]).
     """
     ...
+    return None
