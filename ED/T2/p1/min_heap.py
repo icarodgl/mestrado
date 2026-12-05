@@ -6,18 +6,12 @@ Aluno: Icaro Duarte Gavazza Lima — Matrícula: 2026230168
 class MinHeap:
 
     def __init__(self):
-        """Cria um heap vazio."""
         self._heap = []      # list[tuple[float, item]] — (prioridade, item)
         self._pos = {}       # dict[item, int]          — item -> índice
         self._size = 0
 
     def push(self, priority, item):
-        """Insere (priority, item) ou atualiza se `item` já existe.
 
-        Se `item` já está no heap:
-          - nova prioridade < atual  -> decrease_key (sobe no heap)
-          - nova prioridade >= atual -> no-op (mantém a menor já registrada)
-        """
         if item in self._pos:
             idx = self._pos[item]
             if priority < self._heap[idx][0]:
@@ -31,10 +25,6 @@ class MinHeap:
         self._sift_up(self._size - 1)
 
     def pop_min(self):
-        """Remove e devolve (priority, item) de menor prioridade.
-
-        Lança IndexError se o heap estiver vazio.
-        """
         if self.is_empty():
             raise IndexError("pop_min em heap vazio")
 

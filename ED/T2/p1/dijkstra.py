@@ -3,12 +3,49 @@ Disciplina: EDPAA 2026/2 — T2 Parte 1
 Aluno: Icaro Duarte Gavazza Lima — Matrícula: 2026230168
 """
 
+from min_heap import MinHeap
+from result import MenorCaminho
+
 
 def shortest_paths(graph, src):
-    """Executa Dijkstra em `graph` a partir de `src`.
 
-    Retorna dict {destino: ShortestPath} para todos os nós alcançáveis
-    a partir de `src` (inclui src com custo 0.0 e caminho [src]).
-    """
-    ...
-    return None
+    if not graph.has_node(src):
+        raise ValueError(f"nó origem inexistente no grafo: {src!r}")
+
+    # menor custo conhecido de src até v
+    menor = {src: 0.0}
+    # predecessor de v no caminho mínimo
+    pred = {src: None}
+
+    heap = MinHeap()
+    heap.push(0.0, src)
+
+    finalizados = set()
+
+    while not heap.is_empty():
+        d_atual, u = heap.pop_min()
+
+        if u in finalizados:
+            continue
+        finalizados.add(u)
+
+        for v, peso in graph.neighbors(u):
+            if v in finalizados:
+                continue  # v já tem caminho mínimo definitivo
+            nova_dist = d_atual + peso
+            if v not in menor or nova_dist < menor[v]:
+                menor[v] = nova_dist
+                pred[v] = u
+                heap.push(nova_dist, v)
+
+    resultados = {}
+    for destino, custo in menor.items():
+        caminho = []
+        atual = destino
+        while atual is not None:
+            caminho.append(atual)
+            atual = pred[atual]
+        caminho.reverse()
+        resultados[destino] = MenorCaminho(destino, caminho, custo)
+
+    return resultados

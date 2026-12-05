@@ -67,3 +67,4 @@ vcpkg_installed/
 Testing/
 .cache/
 ED/T2/p1/testes
+ED/T2/p1/out.txt

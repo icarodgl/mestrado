@@ -1,6 +1,5 @@
 from graph import Graph
-from result import ShortestPath
-
+from result import MenorCaminho as mc
 
 class FileIO:
 
@@ -44,20 +43,20 @@ class FileIO:
         return src, graph
 
     def write_results(self, results):
-        """Grava os ShortestPath ordenados por custo crescente."""
-        if results is None:
-            print("Erro no resultado")
-            exit(0)
-        lista = sorted(results.values(), key=lambda sp: sp.cost())
+
+
+        lista = sorted(results.values(), key=lambda mc: mc.custo())
 
         with open(self.__output_path, "w", encoding="utf-8") as f:
-            for sp in lista:
-                f.write(sp.format_line() + "\n")
+            for mc in lista:
+                f.write(mc.imprime() + "\n")
 
 
-    def _parse_peso(self,p):
+    def _parse_peso(self, p):
         try:
-            p = float(p)
-        except:
-            return None # 'bomba'
-        return p
+            valor = float(p)
+        except ValueError:
+            return None          # 'bomba'
+        if valor == 0:
+            return None
+        return valor
