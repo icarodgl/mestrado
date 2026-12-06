@@ -1,5 +1,8 @@
+import math
+
 from graph import Graph
 from result import MenorCaminho as mc
+
 
 class FileIO:
 
@@ -19,44 +22,42 @@ class FileIO:
         registros = []
         for linha in linhas[1:]:
             partes = [p.strip() for p in linha.split(",")]
-
             nome = partes[0]
             pesos = [self._parse_peso(p) for p in partes[1:]]
             registros.append((nome, pesos))
 
-        graph = Graph()
         nomes = [nome for nome, _ in registros]
+        n = len(nomes)
 
+        graph = Graph()
         for nome in nomes:
             graph.add_node(nome)
 
         for i, (nome_origem, pesos) in enumerate(registros):
+            if len(pesos) != n - 1:
+                raise ValueError(
+                    f"linha de {nome_origem!r}: esperados {n-1} pesos, "
+                    f"recebidos {len(pesos)}"
+                )
+            destinos = nomes[:i] + nomes[i+1:]
             for j, peso in enumerate(pesos):
-                if i == j:
-                    continue
                 if peso is None:
-                    continue      # 'bomba'
-                if peso <= 0:
-                    continue      # peso 0 ou negativo: sem aresta
-                graph.add_edge(nome_origem, nomes[j], peso)
+                    continue      # 0, 'bomba', negativo, nan, inf
+                graph.add_edge(nome_origem, destinos[j], peso)
 
         return src, graph
 
     def write_results(self, results):
-
-
         lista = sorted(results.values(), key=lambda mc: mc.custo())
-
         with open(self.__output_path, "w", encoding="utf-8") as f:
             for mc in lista:
                 f.write(mc.imprime() + "\n")
-
 
     def _parse_peso(self, p):
         try:
             valor = float(p)
         except ValueError:
-            return None          # 'bomba'
-        if valor == 0:
-            return None
+            return None          # 'bomba', etc.
+        if not math.isfinite(valor) or valor <= 0:
+            return None          # 0, negativo, nan, inf = sem aresta
         return valor

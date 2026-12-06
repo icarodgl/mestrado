@@ -13,9 +13,9 @@ def shortest_paths(graph, src):
         raise ValueError(f"nó origem inexistente no grafo: {src!r}")
 
     # menor custo conhecido de src até v
-    menor = {src: 0.0}
-    # predecessor de v no caminho mínimo
-    pred = {src: None}
+    menor = {nome: float('inf') for nome in graph.nodes()}
+    pred = {nome: None for nome in graph.nodes()}
+    menor[src] = 0.0
 
     heap = MinHeap()
     heap.push(0.0, src)
@@ -38,8 +38,11 @@ def shortest_paths(graph, src):
                 pred[v] = u
                 heap.push(nova_dist, v)
 
+
     resultados = {}
     for destino, custo in menor.items():
+        if custo == float('inf'):
+            continue 
         caminho = []
         atual = destino
         while atual is not None:

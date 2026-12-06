@@ -95,3 +95,5 @@ class MinHeap:
                 break
             self._swap(i, smallest)
             i = smallest
+    def __str__(self):
+        return self._heap.__str__()
