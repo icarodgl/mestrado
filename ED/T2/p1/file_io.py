@@ -1,7 +1,7 @@
 import math
 
 from graph import Graph
-from result import MenorCaminho as mc
+from menor_caminho import MenorCaminho as mc
 
 
 class FileIO:
@@ -42,9 +42,8 @@ class FileIO:
             destinos = nomes[:i] + nomes[i+1:]
             for j, peso in enumerate(pesos):
                 if peso is None:
-                    continue      # 0, 'bomba', negativo, nan, inf
+                    continue      # 0, bomba e inf
                 graph.add_edge(nome_origem, destinos[j], peso)
-
         return src, graph
 
     def write_results(self, results):
@@ -57,7 +56,7 @@ class FileIO:
         try:
             valor = float(p)
         except ValueError:
-            return None          # 'bomba', etc.
+            return None          # bomba
         if not math.isfinite(valor) or valor <= 0:
-            return None          # 0, negativo, nan, inf = sem aresta
+            return None          # 0 / sem aresta
         return valor

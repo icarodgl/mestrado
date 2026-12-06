@@ -1,13 +1,31 @@
-Descrição do Trabalho Prático 2 - Implementação de Caminhos de Custo mínimo utilizando o algoritmo de Dijkstra.
+# Relatório
 
-As informações pertinentes a implementação e entrega estão descritas na especificação do trabalho.
+O trabalho implementa o algoritmo de Dijkstra para calcular caminhos de custo mínimo em um grafo direcionado com pesos positivos, a partir de um nó origem. O código é modularizado em TADs opacos: Graph , MinHeap (fila de prioridades) e MenorCaminho (lida com o resultado).
 
-Importante: Os casos de teste serão fornecidos e atualizados neste material, bem como atualizações na especificação. Esta versão da especificação é provisória e passível de alterações.
+### Graph
+Armazena o grafo usando dict para os nós e uma lista com os adjacentes e suas distancias.
+Mantem uma lista com a ordem de inserção dos nós.
 
-Para o relatório do TP1, sugere-se as seguintes seções:
-1. Introdução sobre o problema abordado: Nesta seção deve-se introduzir o problema a ser abordado, potenciais problemas e eventuais soluções existentes na literatura para a sua resolução (esta seção tem um caráter mais teórico e filosófico do problema)
-2. Descrição dos dados de entrada: Descrição dos dados de entrada, como estão dispostos, o que representam e como foram importados para serem manipulados. O impacto da estrutura escolhida no desempenho do algoritmo deve ser detalhado.
-3. Pre-processamento dos dados de entrada: Caso algum tipo de filtragem ou manipulação nos dados tenha sido realizada, deve ser descrito nesta seção. O impacto da filtragem na disposição dos dados e execução do algoritmo deve ser detalhado.
-4. Implementação do Algoritmo de Dijkstra: A abordagem escolhida para a implementação do algoritmo de Dijkstra deve ser explicada e detalhada nesta seção. A estrutura utilizada, seu desempenho teórico esperado e o comportamento devem ser discutidos.
-5. Avaliação do Desempenho do Algoritmo: Nesta seção espera-se o detalhamento empírico dos testes executados. A avaliação e discussão do desempenho do algoritmo deve ser suportada por dados de tempo de execução (leitura dos dados, execução do algoritmo de dijkstra, ordenação dos caminhos mínimos) e consumo de memória para os casos de teste fornecidos.
-6. Considerações Finais: Deve fechar o trabalho, com as considerações que foram concluídas com relação as processamentos, análises e implementações realizadas.
+### MinHeap
+O uso de heap com _pos ajudando no decrease_key, tornando-o O(log n), no algoritmo padrão é O(n).
+Gerenciando melhor a heap.
+
+### FileIO
+- Lê o arquivo e trata as entradas, como "bomba" e não possuir caminhos entre nós.
+- Também salva o arquivo como pedido.
+
+### Trab2
+Ponto de entrada que orquestra a leitura e validação dos arquivos, aplicação do algoritmo e escrita da saida.
+
+### plot
+Testes para  enchergar os grafos e testar visualmente ( sem desenho eu não entendo :P ).
+
+
+## melhorias
+
+Heap do tipo lazy, iniciando somente com src e preencido apenas com os nós alcançaveis, diminuindo o uso de memória.
+
+Uso de decrease_key ao adicionar o nó (push), melhorias sugeridas nas buscas na net :P.
+
+Tratamento das entradas como "bomba" e não caminhos (zeros) até um nó logo na leitura.
+

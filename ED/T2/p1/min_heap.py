@@ -15,6 +15,7 @@ class MinHeap:
         if item in self._pos:
             idx = self._pos[item]
             if priority < self._heap[idx][0]:
+               # decrease_key melhoria encontrada
                 self._heap[idx] = (priority, item)
                 self._sift_up(idx)
             return
@@ -22,6 +23,7 @@ class MinHeap:
         self._heap.append((priority, item))
         self._pos[item] = self._size
         self._size += 1
+        # decrease_key melhoria encontrada
         self._sift_up(self._size - 1)
 
     def pop_min(self):
@@ -42,20 +44,6 @@ class MinHeap:
 
         return top
 
-    def decrease_key(self, item, new_priority):
-
-        if item not in self._pos:
-            raise KeyError(f"decrease_key: item ausente: {item!r}")
-
-        idx = self._pos[item]
-        if new_priority >= self._heap[idx][0]:
-            raise ValueError(
-                f"decrease_key requer prioridade menor "
-                f"(atual={self._heap[idx][0]}, nova={new_priority})"
-            )
-
-        self._heap[idx] = (new_priority, item)
-        self._sift_up(idx)
 
     def is_empty(self):
         return self._size == 0

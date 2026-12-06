@@ -4,10 +4,10 @@ Aluno: Icaro Duarte Gavazza Lima — Matrícula: 2026230168
 """
 
 from min_heap import MinHeap
-from result import MenorCaminho
+from menor_caminho import MenorCaminho
 
 
-def shortest_paths(graph, src):
+def Dijkstra(graph, src):
 
     if not graph.has_node(src):
         raise ValueError(f"nó origem inexistente no grafo: {src!r}")

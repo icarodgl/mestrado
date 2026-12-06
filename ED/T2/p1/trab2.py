@@ -6,7 +6,7 @@ Aluno: Icaro Duarte Gavazza Lima — Matrícula: 2026230168
 import sys
 
 from file_io import FileIO
-from dijkstra import shortest_paths
+from dijkstra import Dijkstra
 
 
 # Códigos de saída (convenção POSIX: 0 = sucesso)
@@ -55,7 +55,7 @@ def main(argv):
         return _EXIT_INPUT_ERROR
 
 
-    results = shortest_paths(graph, src)
+    results = Dijkstra(graph, src)
 
     try:
         file_io.write_results(results)
