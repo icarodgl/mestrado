@@ -23,9 +23,9 @@ Testes para  enchergar os grafos e testar visualmente ( sem desenho eu não ente
 
 ## melhorias
 
-Heap do tipo lazy, iniciando somente com src e preencido apenas com os nós alcançaveis, diminuindo o uso de memória.
+- Heap do tipo lazy, iniciando somente com src e preencido apenas com os nós alcançaveis, diminuindo o uso de memória. 
 
-Uso de decrease_key ao adicionar o nó (push), melhorias sugeridas nas buscas na net :P.
+- Uso de decrease_key ao adicionar o nó (push), melhorias sugeridas nas buscas na net :P.
 
-Tratamento das entradas como "bomba" e não caminhos (zeros) até um nó logo na leitura.
+- Tratamento das entradas como "bomba" e não caminhos (zeros) até um nó logo na leitura.
 

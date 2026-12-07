@@ -12,7 +12,7 @@ def Dijkstra(graph, src):
     if not graph.has_node(src):
         raise ValueError(f"nó origem inexistente no grafo: {src!r}")
 
-    # menor custo conhecido de src até v
+    # menor custo conhecido de src até destino
     menor = {nome: float('inf') for nome in graph.nodes()}
     pred = {nome: None for nome in graph.nodes()}
     menor[src] = 0.0
@@ -29,14 +29,14 @@ def Dijkstra(graph, src):
             continue
         finalizados.add(u)
 
-        for v, peso in graph.neighbors(u):
-            if v in finalizados:
-                continue  # v já tem caminho mínimo definitivo
+        for destino, peso in graph.neighbors(u):
+            if destino in finalizados:
+                continue  # destino já tem caminho mínimo definitivo
             nova_dist = d_atual + peso
-            if v not in menor or nova_dist < menor[v]:
-                menor[v] = nova_dist
-                pred[v] = u
-                heap.push(nova_dist, v)
+            if destino not in menor or nova_dist < menor[destino]:
+                menor[destino] = nova_dist
+                pred[destino] = u
+                heap.push(nova_dist, destino)
 
 
     resultados = {}
